@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All My YouTube</title>
+<meta name="description" content="Everything you've watched and liked on YouTube, in one place, with a built-in player.">
+<meta name="theme-color" content="#0e0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My YouTube">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{--bg:#0e0f13;--card:#171920;--card2:#1e212a;--line:#262a34;--ink:#f2f3f5;--muted:#9aa3b2;
+    --red:#ff3b30;--green:#1f9d55;--blue:#1a73e8;--tabh:64px;--toph:58px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45}
+  body.noscroll{overflow:hidden}
+  a{color:inherit}
+  button,input{font-family:inherit}
+  .hide{display:none!important}
+  .play{display:inline-flex;align-items:center;justify-content:center;width:34px;height:24px;background:var(--red);border-radius:7px;flex-shrink:0}
+  .play:after{content:"";border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:2px}
+
+  /* ---------- buttons ---------- */
+  .bigbtn{display:block;width:100%;text-align:center;background:var(--red);color:#fff;border:none;border-radius:14px;
+    padding:16px 14px;font-size:19px;font-weight:800;text-decoration:none;cursor:pointer;margin:14px 0 8px}
+  .bigbtn.blue{background:var(--blue)} .bigbtn.green{background:var(--green)} .bigbtn.gray{background:#3a4150}
+  .bigbtn:active,.btn:active,.gbtn:active{transform:scale(.985)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card2);
+    color:var(--ink);border-radius:999px;padding:10px 16px;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn:hover{border-color:#3d4352}
+  .btn.primary{background:var(--ink);color:#111;border-color:var(--ink)}
+  .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.small{padding:7px 12px;font-size:13px}
+  .btn[disabled]{opacity:.4;pointer-events:none}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;
+    border-radius:999px;padding:13px 22px;font-size:17px;font-weight:600;cursor:pointer;width:100%;margin:12px 0 6px;
+    font-family:Roboto,"Segoe UI",Arial,sans-serif}
+  .gbtn svg{width:20px;height:20px;flex-shrink:0}
+  .gbtn.inline{width:auto;margin:6px 0;padding:10px 18px;font-size:15px}
+
+  /* ---------- welcome ---------- */
+  .wwrap{max-width:620px;margin:0 auto;padding:30px 16px 70px}
+  .brand{font-size:30px;letter-spacing:-.8px;margin:0 0 8px;display:flex;align-items:center;gap:11px;font-weight:850}
+  .brand .play{width:42px;height:30px;border-radius:9px}
+  .brand .play:after{border-left-width:13px;border-top-width:8px;border-bottom-width:8px}
+  .lead{color:#c9ced8;font-size:17px;margin:0 0 16px}
+  .perks{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px;padding:0;list-style:none}
+  .perks li{background:#151821;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;color:#cfd4dc}
+  .privacy{border:1px solid var(--line);border-radius:13px;padding:12px 15px;margin:0 0 20px;background:#12141a;font-size:14px;color:var(--muted)}
+  .privacy b{color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+  .card h2{font-size:21px;margin:0 0 6px;display:flex;align-items:center;gap:10px;letter-spacing:-.3px;flex-wrap:wrap}
+  .card h3{font-size:16px;margin:16px 0 4px}
+  .card p{margin:6px 0}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--red);
+    color:#fff;font-weight:800;font-size:17px;flex-shrink:0}
+  .pill{font-size:11.5px;font-weight:800;background:#1d2b44;color:#9cc2ff;border-radius:999px;padding:2px 9px;letter-spacing:.3px}
+  .pill.g{background:#173022;color:#9fe0b4}
+  .hint{color:var(--muted);font-size:13.5px;text-align:center;display:block}
+  .fine{font-size:13px;color:var(--muted);line-height:1.55}
+  .fine b{color:#cfd4dc}
+  ol.steps{margin:12px 0;padding-left:22px} ol.steps li{margin:9px 0}
+  b.hi{background:#3a3d1a;color:#ffe9a8;border-radius:5px;padding:1px 6px;font-weight:800}
+  .drop{border:3px dashed #3a4150;border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;background:#12141a;
+    margin:14px 0 6px;font-size:16.5px;transition:.15s}
+  .drop:hover,.drop:focus,body.dragging .drop{border-color:var(--red);background:#1b1c22;outline:none}
+  .drop .ic{font-size:38px;display:block;line-height:1.1}
+  .drop span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+  .errbox{border:1px solid #5b1d1d;border-left:6px solid var(--red);border-radius:14px;padding:14px 16px;margin-top:12px;
+    background:#2a1414;color:#fecaca;font-size:15px}
+  details.peek{margin:12px 0} details.peek>summary{cursor:pointer;color:var(--muted);font-size:14.5px}
+  .linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .linkrow input{flex:999 1 200px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;color:var(--ink);background:#0a0b0e}
+  .linkrow input:focus{outline:none;border-color:var(--red)}
+  .linkrow button{flex:1 0 auto;border:none;border-radius:12px;padding:12px 16px;background:var(--blue);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+  .linkerr{color:#fca5a5;font-size:13.5px;margin-top:8px}
+  .linkhint{color:#a9e2bb;font-size:14px;margin-top:8px}
+  .linkerr:empty,.linkhint:empty{display:none}
+  /* light mock-ups of Google's screens (drawn from the real ones; no personal info) */
+  .shots{display:grid;gap:20px;margin-top:18px}
+  .shot{position:relative;background:#fff;color:#202124;border-radius:12px;border:1px solid #dadce0;padding:21px 15px 13px;
+    font-family:Roboto,"Segoe UI",Arial,sans-serif;font-size:13.5px;line-height:1.45}
+  .shot .cap{position:absolute;top:-11px;left:12px;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:2px 10px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .shot .gt{font-size:18px;text-align:center;margin:0 0 9px}
+  .shot .gh{font-size:16px;margin:0 0 10px}
+  .shot .mut{color:#5f6368;font-size:12.5px}
+  .shot .caps{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:#5f6368;margin-bottom:5px}
+  .shot .gb{display:block;margin:12px auto 0;background:#4285f4;color:#fff;border-radius:5px;padding:9px 14px;font-size:14.5px;text-align:center;max-width:270px}
+  .shot .grow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #dadce0;border-radius:8px;padding:10px 12px}
+  .shot .ok{font-size:12.5px;white-space:nowrap}
+  .shot .ok i{font-style:normal;color:#fff;background:#1a73e8;border-radius:50%;display:inline-flex;width:15px;height:15px;align-items:center;
+    justify-content:center;font-size:10px;margin-right:4px;vertical-align:-2px}
+  .shot .gdl{display:inline-flex;align-items:center;gap:6px;border:1px solid #dadce0;border-radius:999px;color:#1a73e8;padding:5px 15px;font-weight:600;background:#fff}
+  .shot .tap{box-shadow:0 0 0 3px var(--red),0 0 0 7px rgba(255,59,48,.22)}
+  .shot .tapnote{color:#d93025;font-weight:800;font-size:13px;margin-top:10px}
+
+  /* ---------- app shell ---------- */
+  .top{position:sticky;top:0;z-index:30;height:var(--toph);display:flex;align-items:center;gap:10px;padding:0 12px;
+    background:rgba(14,15,19,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:850;text-decoration:none;white-space:nowrap;font-size:17px;letter-spacing:-.3px}
+  .searchbox{flex:1;min-width:0;max-width:580px;margin:0 auto}
+  .searchbox input{width:100%;background:#0a0b0e;border:1px solid var(--line);border-radius:999px;padding:10px 15px;color:var(--ink);
+    font-size:15px;-webkit-appearance:none;appearance:none}
+  .searchbox input:focus{outline:none;border-color:#4f5666}
+  .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;text-decoration:none;font-size:19px;flex-shrink:0}
+  .iconbtn:hover,.iconbtn.on{background:var(--card2)}
+  @media(max-width:560px){ .logo .lt{display:none} }
+  #view{max-width:1240px;margin:0 auto;padding:16px 14px calc(var(--tabh) + 34px)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:calc(var(--tabh) + env(safe-area-inset-bottom));
+    padding-bottom:env(safe-area-inset-bottom);background:rgba(14,15,19,.97);border-top:1px solid var(--line)}
+  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:650}
+  .tabs a i{font-style:normal;font-size:21px;line-height:1;filter:grayscale(1) opacity(.7)}
+  .tabs a.on{color:var(--ink)} .tabs a.on i{filter:none}
+  @media(min-width:960px){
+    .tabs{top:var(--toph);bottom:0;right:auto;width:88px;height:auto;flex-direction:column;justify-content:flex-start;border-top:none;border-right:1px solid var(--line);padding:8px 0}
+    .tabs a{flex:0 0 auto;padding:14px 0}
+    #view{padding:20px 26px 40px 114px}
+    #toast{bottom:28px!important}
+  }
+
+  /* ---------- views ---------- */
+  .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+  .vhead h1{font-size:24px;margin:0;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+  .vhead .sub{color:var(--muted);font-size:14px;width:100%;margin-top:-4px}
+  .hello h1{font-size:25px;margin:2px 0 4px;letter-spacing:-.5px}
+  .hello p{margin:0 0 12px;color:#c9ced8}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 0 8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex-shrink:0;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;
+    font-weight:650;text-decoration:none;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
+  .chip small{color:var(--muted);font-weight:600;margin-left:1px;font-size:12.5px} .chip.on small{color:#555}
+  .banner{display:flex;align-items:center;gap:13px;border:1px solid var(--line);background:linear-gradient(135deg,#1b1f2a,#151820);
+    border-radius:16px;padding:13px 15px;margin:10px 0;cursor:pointer;text-decoration:none;color:inherit;width:100%;text-align:left;font-size:inherit}
+  .banner .bi{font-size:27px;flex-shrink:0}
+  .banner b{display:block;font-size:15.5px}
+  .banner span{color:var(--muted);font-size:13.5px}
+  .banner .go{margin-left:auto;font-size:20px;color:var(--muted);flex-shrink:0}
+  .banner.red{border-color:#5a2a2a;background:linear-gradient(135deg,#2a1717,#1d1416)}
+  .banner.green{border-color:#24402d;background:linear-gradient(135deg,#132219,#111a15)}
+  .note{border:1px solid var(--line);border-radius:14px;padding:12px 15px;background:#12141a;color:var(--muted);font-size:14.5px;margin:12px 0}
+  .note b{color:var(--ink)}
+  .shelf{margin:24px 0}
+  .shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .shead h2{font-size:19px;margin:0;letter-spacing:-.3px}
+  .shead h2 small{display:block;font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0;margin-top:1px}
+  .more{color:var(--muted);font-size:14px;font-weight:700;text-decoration:none;background:none;border:none;cursor:pointer;padding:4px 2px;white-space:nowrap}
+  .more:hover{color:var(--ink)}
+  .srow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,250px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;
+    padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#2c313c transparent}
+  .srow>*{scroll-snap-align:start}
+  @media(max-width:520px){ .srow{grid-auto-columns:72%} }
+
+  /* video cards + rows */
+  .vc{display:block;text-decoration:none;color:inherit;cursor:pointer;min-width:0}
+  .th{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#262b36,#181b22)}
+  .th:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-35%,-50%);border-left:16px solid rgba(255,255,255,.22);
+    border-top:10px solid transparent;border-bottom:10px solid transparent}
+  .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .th .badge{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.82);color:#fff;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 5px}
+  .th .badge.l{left:6px;right:auto;background:rgba(255,59,48,.92)}
+  .vt{font-weight:650;font-size:14.5px;line-height:1.32;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .vt.nt{color:#cfd4dc;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:500}
+  .vm{color:var(--muted);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc:hover .vt,.vr:hover .vt{color:#fff}
+  .vc:hover .th img,.vr:hover .th img{filter:brightness(1.1)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px 12px}
+  @media(max-width:520px){ .grid{grid-template-columns:1fr 1fr;gap:14px 10px} .grid .vt{font-size:13.5px} }
+  .vlist{display:flex;flex-direction:column}
+  .vr{display:flex;gap:12px;padding:7px 0;text-decoration:none;color:inherit;cursor:pointer;align-items:flex-start}
+  .vr .th{width:176px;flex-shrink:0;border-radius:10px}
+  .vr .tx{min-width:0;flex:1}
+  .vr .vt{margin-top:1px}
+  .vr .vm{white-space:normal}
+  @media(max-width:520px){ .vr .th{width:140px} .vr .vt{font-size:14px} }
+  .dayh{position:sticky;top:var(--toph);z-index:5;background:var(--bg);font-weight:800;font-size:14.5px;padding:14px 0 6px;color:#dfe3ea}
+  .tg{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;letter-spacing:.3px;margin-right:4px;vertical-align:1px}
+  .tg.w{background:#1d2b44;color:#9cc2ff} .tg.l{background:#3b1f2a;color:#ffadc4} .tg.s{background:#2f2a17;color:#f5d98a}
+  .sentinel{height:1px}
+  .empty{padding:30px 10px;text-align:center;color:var(--muted)}
+
+  /* library */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px 12px}
+  @media(max-width:520px){ .tiles{grid-template-columns:1fr 1fr} }
+  .tile{display:block;text-decoration:none;color:inherit;cursor:pointer}
+  .tile .th:after{content:attr(data-n);position:absolute;right:0;top:0;bottom:0;width:40%;background:rgba(0,0,0,.74);display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:15px;text-align:center}
+  .tile b{display:block;margin-top:7px;font-size:15px}
+  .tile span{color:var(--muted);font-size:13px}
+  .crow{display:flex;align-items:center;gap:12px;padding:9px 0;text-decoration:none;color:inherit;border-bottom:1px solid #1c1f27}
+  .av{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0;font-size:16px}
+  .crow .tx{min-width:0} .crow b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crow span{color:var(--muted);font-size:13px}
+  .crow .cnt{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+  .cstrip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .cstrip::-webkit-scrollbar{display:none}
+  .cchip{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;flex-shrink:0;text-decoration:none;color:inherit;text-align:center}
+  .cchip .av{width:58px;height:58px;font-size:22px}
+  .cchip span{font-size:12.5px;line-height:1.25;max-height:2.5em;overflow:hidden}
+  .cchip small{color:var(--muted);font-size:11.5px}
+  .subs{display:flex;flex-wrap:wrap;gap:8px}
+
+  /* stats */
+  .big{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+  .bign{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .bign b{display:block;font-size:27px;letter-spacing:-1px;font-weight:850;line-height:1.15}
+  .bign span{color:var(--muted);font-size:13px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+  .panel h2{font-size:18px;margin:0 0 3px} .panel p.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .bar i{display:block;width:100%;background:linear-gradient(#ff6a5f,#d92d22);border-radius:5px 5px 2px 2px;min-height:2px}
+  .bar.top i{background:linear-gradient(#ffd166,#f59e0b)}
+  .bar span{font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap}
+  .bars.hours .bar span{font-size:9px}
+  .hbar{display:grid;grid-template-columns:minmax(90px,40%) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+  .hbar a{text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbar a:hover{text-decoration:underline}
+  .hb{height:10px;background:#0a0b0e;border-radius:6px;overflow:hidden}
+  .hb i{display:block;height:100%;background:var(--red);border-radius:6px}
+  .hbar b{font-size:13px;color:var(--muted);font-weight:700}
+  .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+  .fact b{display:block;font-size:20px;letter-spacing:-.4px;margin:2px 0}
+  .fact span{color:var(--muted);font-size:13.5px}
+
+  /* data page */
+  .src{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #1f232c}
+  .src:last-child{border-bottom:none}
+  .src .si{font-size:24px;line-height:1.2}
+  .src .tx{min-width:0;flex:1} .src b{display:block;overflow-wrap:anywhere} .src span{color:var(--muted);font-size:13px;display:block}
+  .toggle{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-size:15px;cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:var(--red)}
+  .inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--ink);background:#0a0b0e;margin:8px 0}
+  .inp:focus{outline:none;border-color:#4f5666}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:#0a0b0e;border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+  .danger{border-color:#4a2222}
+
+  /* modals */
+  .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px}
+  .pbox{width:100%;max-width:980px;max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 0 14px}
+  .pbar{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 16px;gap:8px}
+  .pbar span{color:var(--muted);font-size:13px}
+  .xbtn{width:40px;height:40px;border-radius:50%;border:none;background:var(--card2);color:var(--ink);font-size:18px;cursor:pointer;flex-shrink:0}
+  .pframe{position:relative;aspect-ratio:16/9;background:#000}
+  .pframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .pinfo{padding:12px 16px 0}
+  .ptitle{font-size:18px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+  .psub{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .pbtns{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+  .pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0}
+  .ptip{color:var(--muted);font-size:12.5px;padding:10px 16px 0;margin:0}
+  .ptip a{color:#cfd4dc}
+  @media(max-width:640px){ #player.modal{padding:0;align-items:flex-start} .pbox{border-radius:0;border:none;min-height:100%} }
+  .sheetbox{position:relative;width:100%;max-width:640px;max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px}
+  .sheetbox>.xbtn{position:absolute;right:10px;top:10px}
+  .sheetbox h2{margin:0 44px 8px 0;font-size:22px;letter-spacing:-.4px}
+  #busy .bbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(420px,100%);text-align:center}
+  .prog{height:9px;background:#0a0b0e;border-radius:6px;overflow:hidden;margin-top:12px}
+  .prog i{display:block;height:100%;width:5%;background:var(--red);transition:width .25s;border-radius:6px}
+  #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:200;
+    background:#f2f3f5;color:#111;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:600;max-width:min(92vw,520px);
+    box-shadow:0 6px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- ======================= WELCOME (shown until there is data) ======================= -->
+<div id="welcome" class="hide">
+  <div class="wwrap">
+    <h1 class="brand"><span class="play"></span>All My YouTube</h1>
+    <p class="lead">Everything you've ever watched, liked or saved on YouTube, in one place. Search it, rediscover it, and
+      play it again right here.</p>
+    <ul class="perks"><li>🕘 Your whole history</li><li>👍 Likes &amp; playlists</li><li>🔎 Search everything</li>
+      <li>▶️ Built-in player</li><li>📊 Your stats</li></ul>
+    <div class="privacy">🔒 <b>Private by design.</b> This page <b>never asks for your password</b>, and there's no server
+      behind it. Your data is read and kept <b>only on this device</b>.</div>
+
+    <div class="card hide" id="wSignin">
+      <h2><span class="num">1</span>Sign in with Google <span class="pill g">INSTANT</span></h2>
+      <p>See your <b>likes, playlists and subscriptions</b> right away.</p>
+      <button class="gbtn" type="button" data-act="signin"></button>
+      <p class="hint">You type your password on <b>Google's own sign-in page</b>, never here. This page only gets
+        permission to <i>view</i> your YouTube account, and you can remove it any time.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="wHistTitle"><span class="num">2</span>Add your full watch history</h2>
+      <p class="wHistLead">Google only gives out your watch history as a file. It takes two taps to ask for it:</p>
+      <div id="wHelp"></div>
+    </div>
+
+    <p class="fine" style="text-align:center;margin-top:26px">Free and open: a single web page with no accounts, ads or tracking.
+      If any page ever asks for your Google <b>password</b>, close it. Real Google sign-in only happens on <b>google.com</b>.</p>
+  </div>
+</div>
+
+<!-- ======================= THE DASHBOARD ======================= -->
+<div id="app" class="hide">
+  <header class="top">
+    <a class="logo" href="#home" aria-label="Home"><span class="play"></span><span class="lt">All My YouTube</span></a>
+    <div class="searchbox"><input id="q" type="search" placeholder="Search everything you've watched…" autocomplete="off" spellcheck="false" aria-label="Search"></div>
+    <a class="iconbtn" id="gear" href="#data" title="Your data and settings" aria-label="Your data and settings">⚙️</a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#home" data-tab="home"><i>🏠</i><span>Home</span></a>
+    <a href="#history" data-tab="history"><i>🕘</i><span>History</span></a>
+    <a href="#liked" data-tab="liked"><i>👍</i><span>Liked</span></a>
+    <a href="#library" data-tab="library"><i>📚</i><span>Library</span></a>
+    <a href="#stats" data-tab="stats"><i>📊</i><span>Stats</span></a>
+  </nav>
+</div>
+
+<!-- ======================= PLAYER ======================= -->
+<div id="player" class="modal hide" role="dialog" aria-modal="true" aria-label="Video player">
+  <div class="pbox">
+    <div class="pbar"><span id="pPos"></span><button class="xbtn" type="button" data-act="closeplayer" aria-label="Close player">✕</button></div>
+    <div class="pframe"></div>
+    <div class="pinfo"><div class="ptitle" id="pTitle"></div><div class="psub" id="pSub"></div></div>
+    <div class="pbtns" id="pBtns"></div>
+    <div class="pnav"><button class="btn" type="button" data-act="prev" id="pPrev">‹ Previous</button>
+      <button class="btn" type="button" data-act="next" id="pNext">Next ›</button></div>
+    <p class="ptip" id="pTip"></p>
+  </div>
+</div>
+
+<!-- ======================= SHEET / BUSY / TOAST ======================= -->
+<div id="sheet" class="modal hide" role="dialog" aria-modal="true">
+  <div class="sheetbox"><button class="xbtn" type="button" data-act="closesheet" aria-label="Close">✕</button><div id="sheetBody"></div></div>
+</div>
+<div id="busy" class="modal hide"><div class="bbox"><div id="busyText">Working…</div><div class="prog"><i id="busyBar"></i></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" class="hide" multiple accept=".zip,.json,.csv,.html,.htm,.txt">
+
+<script type="text/plain" id="kitBat">
+@echo off
+setlocal EnableDelayedExpansion
+title Portable Sandboxed YouTube Player ^& Downloader
+
+:: ============================================================================
+:: 100% RELATIVE PORTABLE PATHS (Moves cleanly anywhere on your PC or USB drive)
+:: ============================================================================
+set "ROOT_DIR=%~dp0"
+if "%ROOT_DIR:~-1%"=="\" set "ROOT_DIR=%ROOT_DIR:~0,-1%"
+
+set "BIN_DIR=%ROOT_DIR%\bin"
+set "SANDBOX=%ROOT_DIR%\sandbox"
+set "SCRIPTS_DIR=%SANDBOX%\scripts"
+set "DL_DIR=%ROOT_DIR%\Downloads"
+
+set "MPV_EXE=%BIN_DIR%\mpv.exe"
+set "YTDLP_EXE=%BIN_DIR%\yt-dlp.exe"
+set "LUA_SCRIPT=%SCRIPTS_DIR%\edit_properties.lua"
+
+:: [NEW] Link to your dashboard (filled in for you when you download this file from it)
+set "DASHBOARD_URL=__DASHBOARD_URL__"
+set "BAT_SELF=%~f0"
+
+:: Create portable folder structure if missing
+if not exist "%BIN_DIR%" mkdir "%BIN_DIR%"
+if not exist "%SANDBOX%" mkdir "%SANDBOX%"
+if not exist "%SCRIPTS_DIR%" mkdir "%SCRIPTS_DIR%"
+if not exist "%DL_DIR%" mkdir "%DL_DIR%"
+
+:: ============================================================================
+:: [NEW] UNPACK THE HELPER SCRIPTS STORED AT THE BOTTOM OF THIS FILE
+::       setup.ps1  = one-time download of mpv, yt-dlp and ffmpeg (no admin rights)
+::       ytplay.ps1 = makes the dashboard's "Play in mpv" buttons open this player
+:: ============================================================================
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText($env:BAT_SELF); foreach($n in @('setup','ytplay')){ $b='#__'+$n+'_BEGIN__'; $e='#__'+$n+'_END__'; $i=$s.IndexOf($b); $j=$s.IndexOf($e); if($i -lt 0 -or $j -le $i){ exit 1 }; $c=$s.Substring($i+$b.Length, $j-$i-$b.Length).Trim(); [IO.File]::WriteAllText((Join-Path $env:SANDBOX ($n+'.ps1')), $c, (New-Object System.Text.UTF8Encoding($true))) }"
+if errorlevel 1 (
+    echo [!] Could not unpack the helper scripts. Put YouTube.bat in a normal folder
+    echo     ^(not inside a .zip file^) and open it again.
+    pause
+    exit /b
+)
+
+:: ============================================================================
+:: ONE-TIME SELF-BUNDLING (Copies binaries locally so future moves never break)
+:: ============================================================================
+if not exist "%MPV_EXE%" (
+    if exist "C:\Program Files\MPV Player\mpv.exe" (
+        echo [+] Bundling standalone mpv into local \bin folder...
+        xcopy "C:\Program Files\MPV Player\*" "%BIN_DIR%\" /E /I /Q /Y >nul
+    )
+)
+
+if not exist "%YTDLP_EXE%" (
+    if exist "%APPDATA%\mpv\yt-dlp.exe" (
+        copy "%APPDATA%\mpv\yt-dlp.exe" "%BIN_DIR%\" >nul
+    ) else if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\yt-dlp.exe" (
+        copy "%LOCALAPPDATA%\Microsoft\WinGet\Links\yt-dlp.exe" "%BIN_DIR%\" >nul
+    )
+)
+
+if not exist "%BIN_DIR%\ffmpeg.exe" (
+    if exist "%APPDATA%\mpv\ffmpeg.exe" (
+        copy "%APPDATA%\mpv\ff*.exe" "%BIN_DIR%\" >nul
+    ) else if exist "%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe" (
+        copy "%LOCALAPPDATA%\Microsoft\WinGet\Links\ff*.exe" "%BIN_DIR%\" >nul
+    )
+)
+
+:: ============================================================================
+:: [NEW] STILL MISSING SOMETHING? DOWNLOAD IT AUTOMATICALLY (one time, about 86 MB)
+:: ============================================================================
+set "NEED_SETUP="
+if not exist "%MPV_EXE%" set "NEED_SETUP=1"
+if not exist "%YTDLP_EXE%" set "NEED_SETUP=1"
+if not exist "%BIN_DIR%\ffmpeg.exe" set "NEED_SETUP=1"
+if defined NEED_SETUP (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%SANDBOX%\setup.ps1"
+    if not exist "%MPV_EXE%" (
+        echo.
+        echo [!] Setup did not finish. Check your internet connection, then open YouTube.bat again.
+        pause
+        exit /b
+    )
+) else (
+    rem Keep the dashboard's Play-in-mpv buttons pointing at this folder. No admin rights needed.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%SANDBOX%\setup.ps1" -RegisterOnly >nul 2>&1
+)
+
+:: ============================================================================
+:: AUTO-GENERATE EDITABLE PROPERTIES LUA SCRIPT INSIDE SANDBOX\SCRIPTS
+:: ============================================================================
+if not exist "%LUA_SCRIPT%" (
+    echo [+] Generating sandboxed edit_properties.lua...
+    (
+        echo local mp = require 'mp'
+        echo local input = require 'mp.input'
+        echo local conf_path = mp.command_native^({"expand-path", "~~/mpv.conf"}^)
+        echo.
+        echo local function save_to_sandbox_conf^(prop, val^)
+        echo     local lines = {}
+        echo     local f = io.open^(conf_path, "r"^)
+        echo     local updated = false
+        echo     if f then
+        echo         for line in f:lines^(^) do
+        echo             if line:match^("^%%s*" .. prop:gsub^("%%-", "%%%%-"^) .. "%%s*="^) then
+        echo                 table.insert^(lines, prop .. "=" .. tostring^(val^)^)
+        echo                 updated = true
+        echo             else
+        echo                 table.insert^(lines, line^)
+        echo             end
+        echo         end
+        echo         f:close^(^)
+        echo     end
+        echo     if not updated then
+        echo         table.insert^(lines, prop .. "=" .. tostring^(val^)^)
+        echo     end
+        echo     local out = io.open^(conf_path, "w"^)
+        echo     if out then
+        echo         out:write^(table.concat^(lines, "\n"^) .. "\n"^)
+        echo         out:close^(^)
+        echo     end
+        echo end
+        echo.
+        echo local function edit_property^(prop^)
+        echo     local val = mp.get_property_native^(prop^)
+        echo     if type^(val^) == "boolean" then
+        echo         local new_val = not val
+        echo         if mp.set_property_bool^(prop, new_val^) then
+        echo             local s = new_val and "yes" or "no"
+        echo             save_to_sandbox_conf^(prop, s^)
+        echo             mp.osd_message^(prop .. ": " .. s .. " (Saved to sandbox)", 2.5^)
+        echo         else
+        echo             mp.osd_message^(prop .. " is a read-only status property.", 2^)
+        echo         end
+        echo         return
+        echo     end
+        echo     if type^(val^) == "number" or type^(val^) == "string" then
+        echo         input.get^({
+        echo             prompt = "Set " .. prop .. " (current: " .. tostring^(val^) .. "): ",
+        echo             default_text = tostring^(val^),
+        echo             submit = function^(text^)
+        echo                 input.terminate^(^)
+        echo                 if text ~= "" then
+        echo                     if mp.set_property^(prop, text^) then
+        echo                         save_to_sandbox_conf^(prop, text^)
+        echo                         mp.osd_message^(prop .. " = " .. text .. " (Saved to sandbox)", 2.5^)
+        echo                     else
+        echo                         mp.osd_message^("Read-only or invalid value for: " .. prop, 2^)
+        echo                     end
+        echo                 end
+        echo             end
+        echo         }^)
+        echo         return
+        echo     end
+        echo     mp.osd_message^(prop .. " is a read-only complex object.", 2^)
+        echo end
+        echo.
+        echo local function open_editable_properties^(^)
+        echo     local plist = mp.get_property_native^("property-list"^) or {}
+        echo     table.sort^(plist^)
+        echo     local items = {}
+        echo     for _, name in ipairs^(plist^) do
+        echo         local val = mp.get_property_native^(name^)
+        echo         local d = type^(val^) == "table" and "[table]" or tostring^(val^)
+        echo         if type^(val^) == "boolean" then d = val and "yes" or "no" end
+        echo         if #d ^> 45 then d = d:sub^(1, 42^) .. "..." end
+        echo         table.insert^(items, name .. ": " .. d^)
+        echo     end
+        echo     input.select^({
+        echo         prompt = "Edit Property (Type to filter, Click/Enter to toggle/set): ",
+        echo         items = items,
+        echo         submit = function^(idx^)
+        echo             if idx and plist[idx] then edit_property^(plist[idx]^) end
+        echo         end
+        echo     }^)
+        echo end
+        echo.
+        echo mp.register_script_message^("open-editable-properties", open_editable_properties^)
+        echo mp.add_key_binding^("F2", "open_editable_properties", open_editable_properties^)
+    ) > "%LUA_SCRIPT%"
+)
+
+:: Isolated mpv flags (forces mpv to use local \bin for yt-dlp and local \sandbox for config)
+set "MPV_FLAGS=--config-dir="%SANDBOX%" --script-opts=ytdl_hook-ytdl_path="%YTDLP_EXE%" --hwdec=auto --save-watch-history --save-position-on-quit"
+
+:: [NEW] Dragged a .txt file (or a folder) onto YouTube.bat? Stream it right away.
+if not "%~1"=="" (
+    set "MODE=STREAM_VIDEO"
+    set "RAW_INPUT=%~1"
+    goto HAVE_INPUT
+)
+
+:MENU
+cls
+echo ============================================================
+echo   PORTABLE SANDBOXED YOUTUBE PLAYER ^& DOWNLOADER
+echo   Folder: %ROOT_DIR%
+echo ============================================================
+echo  1. Stream 1080p Video  (Single URL, Playlist URL, or .txt)
+echo  2. Stream Audio Only  (Single URL, Playlist URL, or .txt)
+echo  3. Download 480p Video (.mp4) to Local \Downloads
+echo  4. Download Audio Only (.m4a) to Local \Downloads
+echo  5. Update Local \bin\yt-dlp.exe
+echo  6. Open Local \sandbox Config Folder
+echo  7. Reset Sandbox Settings (Delete sandbox\mpv.conf)
+echo  8. Open My YouTube Dashboard
+echo ============================================================
+echo  Inside mpv: Press [F2] to search ^& click-toggle ANY setting!
+echo              Press [`]  to type/autocomplete raw commands.
+echo  Tip: drag your youtube-links.txt onto YouTube.bat to play it.
+echo.
+choice /c 12345678 /n /m "Select option (1-8): "
+
+if errorlevel 8 goto OPEN_DASHBOARD
+if errorlevel 7 goto RESET_SANDBOX
+if errorlevel 6 goto OPEN_SANDBOX
+if errorlevel 5 goto UPDATE_YTDLP
+if errorlevel 4 set "MODE=DL_AUDIO" & goto GET_INPUT
+if errorlevel 3 set "MODE=DL_VIDEO" & goto GET_INPUT
+if errorlevel 2 set "MODE=STREAM_AUDIO" & goto GET_INPUT
+if errorlevel 1 set "MODE=STREAM_VIDEO" & goto GET_INPUT
+
+:GET_INPUT
+echo.
+echo Paste a YouTube Video/Playlist URL, OR drag-and-drop a .txt file / folder:
+set "RAW_INPUT="
+set /p "RAW_INPUT=> "
+if not defined RAW_INPUT goto MENU
+
+:HAVE_INPUT
+set "CLEAN_INPUT=%RAW_INPUT:"=%"
+
+if exist "%CLEAN_INPUT%\*" goto HANDLE_FOLDER
+if exist "%CLEAN_INPUT%" (
+    set "BATCH_FILE=%CLEAN_INPUT%"
+    goto EXEC_BATCH
+)
+goto EXEC_URL
+
+:HANDLE_FOLDER
+set "BATCH_FILE="
+for %%F in ("%CLEAN_INPUT%\*.txt") do (
+    set "BATCH_FILE=%%~fF"
+    goto EXEC_BATCH
+)
+echo [!] No .txt file found inside "%CLEAN_INPUT%".
+pause
+goto MENU
+
+:EXEC_URL
+if "%MODE%"=="STREAM_VIDEO" (
+    start "" "%MPV_EXE%" %MPV_FLAGS% --ytdl-format="bestvideo[height<=1080]+bestaudio/best[height<=1080]" "%CLEAN_INPUT%"
+    exit /b
+)
+if "%MODE%"=="STREAM_AUDIO" (
+    start "" "%MPV_EXE%" %MPV_FLAGS% --no-video --ytdl-format="bestaudio/best" "%CLEAN_INPUT%"
+    exit /b
+)
+if "%MODE%"=="DL_VIDEO" (
+    "%YTDLP_EXE%" --ffmpeg-location "%BIN_DIR%" --yes-playlist -f "bestvideo[height<=480]+bestaudio/best[height<=480]" --merge-output-format mp4 -o "%DL_DIR%\%%(playlist_title&{}/|)s%%(title)s.%%(ext)s" "%CLEAN_INPUT%"
+    pause
+    exit /b
+)
+if "%MODE%"=="DL_AUDIO" (
+    "%YTDLP_EXE%" --ffmpeg-location "%BIN_DIR%" --yes-playlist -x --audio-format m4a -o "%DL_DIR%\%%(playlist_title&{}/|)s%%(title)s.%%(ext)s" "%CLEAN_INPUT%"
+    pause
+    exit /b
+)
+
+:EXEC_BATCH
+echo [+] Loaded batch list: "%BATCH_FILE%"
+if "%MODE%"=="STREAM_VIDEO" (
+    start "" "%MPV_EXE%" %MPV_FLAGS% --ytdl-format="bestvideo[height<=1080]+bestaudio/best[height<=1080]" --playlist="%BATCH_FILE%"
+    exit /b
+)
+if "%MODE%"=="STREAM_AUDIO" (
+    start "" "%MPV_EXE%" %MPV_FLAGS% --no-video --ytdl-format="bestaudio/best" --playlist="%BATCH_FILE%"
+    exit /b
+)
+if "%MODE%"=="DL_VIDEO" (
+    "%YTDLP_EXE%" --ffmpeg-location "%BIN_DIR%" -a "%BATCH_FILE%" -f "bestvideo[height<=480]+bestaudio/best[height<=480]" --merge-output-format mp4 -o "%DL_DIR%\%%(playlist_title&{}/|)s%%(title)s.%%(ext)s"
+    pause
+    exit /b
+)
+if "%MODE%"=="DL_AUDIO" (
+    "%YTDLP_EXE%" --ffmpeg-location "%BIN_DIR%" -a "%BATCH_FILE%" -x --audio-format m4a -o "%DL_DIR%\%%(playlist_title&{}/|)s%%(title)s.%%(ext)s"
+    pause
+    exit /b
+)
+
+:UPDATE_YTDLP
+echo.
+echo Updating isolated yt-dlp at: "%YTDLP_EXE%"
+"%YTDLP_EXE%" -U
+echo.
+pause
+goto MENU
+
+:OPEN_SANDBOX
+start "" explorer "%SANDBOX%"
+goto MENU
+
+:RESET_SANDBOX
+if exist "%SANDBOX%\mpv.conf" del "%SANDBOX%\mpv.conf"
+echo.
+echo [+] Sandbox settings reset! (sandbox\mpv.conf deleted)
+pause
+goto MENU
+
+:OPEN_DASHBOARD
+if /i "%DASHBOARD_URL:~0,8%"=="https://" (
+    start "" "%DASHBOARD_URL%"
+    goto MENU
+)
+echo.
+echo [i] This copy of YouTube.bat does not know your dashboard link yet.
+echo     Download YouTube.bat again from your dashboard (Watch on your PC) and it will.
+pause
+goto MENU
+
+:: ============================================================================
+:: HELPER SCRIPTS (PowerShell). cmd never runs the lines below: YouTube.bat copies
+:: them into \sandbox every time it starts. Please don't edit the marker lines.
+:: ============================================================================
+#__setup_BEGIN__
+param([switch]$RegisterOnly)
+# One-time setup for YouTube.bat. Downloads mpv, yt-dlp and ffmpeg into .\bin (portable, no
+# admin rights) and connects the dashboard's "Play in mpv" buttons to this folder.
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+
+$Sandbox = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root    = Split-Path -Parent $Sandbox
+$Bin     = Join-Path $Root 'bin'
+$Bat     = if ($env:BAT_SELF) { $env:BAT_SELF } else { Join-Path $Root 'YouTube.bat' }
+
+function Say([string]$Text, [string]$Color = 'Gray') { Write-Host $Text -ForegroundColor $Color }
+
+function Initialize-Key([string]$Path) {
+    if (Test-Path $Path) { return }
+    $parent = Split-Path -Parent $Path
+    if ($parent -and -not (Test-Path $parent)) { Initialize-Key $parent }
+    New-Item -Path $Path | Out-Null
+}
+
+function Register-PlayerLinks {
+    $handler = Join-Path $Sandbox 'ytplay.ps1'
+    $key = 'HKCU:\Software\Classes\ytplay'
+    Initialize-Key $key
+    Set-Item -Path $key -Value 'URL:YouTube Player (mpv)'
+    New-ItemProperty -Path $key -Name 'URL Protocol' -Value '' -PropertyType String -Force | Out-Null
+    Initialize-Key "$key\DefaultIcon"
+    Set-Item -Path "$key\DefaultIcon" -Value ('"' + (Join-Path $Bin 'mpv.exe') + '",0')
+    Initialize-Key "$key\shell\open\command"
+    Set-Item -Path "$key\shell\open\command" -Value ('powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $handler + '" "%1"')
+}
+
+function New-DesktopShortcut {
+    try {
+        $desk = [Environment]::GetFolderPath('Desktop')
+        $lnk = Join-Path $desk 'YouTube Player.lnk'
+        if (Test-Path $lnk) { return }
+        $shell = New-Object -ComObject WScript.Shell
+        $s = $shell.CreateShortcut($lnk)
+        $s.TargetPath = $Bat
+        $s.WorkingDirectory = $Root
+        $ico = Get-ChildItem -Path $Root -Filter '*.ico' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($ico) { $s.IconLocation = $ico.FullName } else { $s.IconLocation = (Join-Path $Bin 'mpv.exe') + ',0' }
+        $s.Save()
+        Say '  [+] Added a "YouTube Player" shortcut to your desktop.' 'Green'
+    } catch { }
+}
+
+function Get-Download([string]$Url, [string]$OutFile, [string]$Label) {
+    Say ('  [+] Downloading ' + $Label + ' ...') 'Cyan'
+    $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
+    if (Test-Path $curl) {
+        & $curl -L --fail --retry 3 --progress-bar -o $OutFile $Url
+        if ($LASTEXITCODE -ne 0) { throw ('Download failed: ' + $Label) }
+    } else {
+        Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing
+    }
+    if (-not (Test-Path $OutFile) -or (Get-Item $OutFile).Length -lt 1000) { throw ('Download failed: ' + $Label) }
+}
+
+function Get-LatestRelease([string]$Repo) {
+    Invoke-RestMethod -Uri ('https://api.github.com/repos/' + $Repo + '/releases/latest') -Headers @{ 'User-Agent' = 'YouTube.bat' } -UseBasicParsing
+}
+
+function Select-Asset($Release, [string]$Pattern) {
+    $a = $Release.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+    if (-not $a) { throw ('Could not find a download matching ' + $Pattern) }
+    return $a
+}
+
+function Install-7zPackage([string]$Archive, [string]$ExeName, [string]$SevenZr, [string]$Work) {
+    $x = Join-Path $Work ('x-' + [guid]::NewGuid().ToString('N'))
+    & $SevenZr x $Archive ('-o' + $x) -y -bso0 -bsp1
+    if ($LASTEXITCODE -ne 0) { throw ('Could not unpack ' + (Split-Path -Leaf $Archive)) }
+    $exe = Get-ChildItem -Path $x -Recurse -Filter $ExeName -File | Select-Object -First 1
+    if (-not $exe) { throw ($ExeName + ' was not found inside the download.') }
+    Copy-Item -Path (Join-Path $exe.DirectoryName '*') -Destination $Bin -Recurse -Force
+}
+
+function Get-ArchInfo {
+    $arch = $env:PROCESSOR_ARCHITECTURE
+    if ($env:PROCESSOR_ARCHITEW6432) { $arch = $env:PROCESSOR_ARCHITEW6432 }
+    switch ($arch) {
+        'ARM64' { return @{ Mpv = 'aarch64'; YtDlp = 'yt-dlp_arm64.exe' } }
+        'x86'   { return @{ Mpv = 'i686';    YtDlp = 'yt-dlp_x86.exe' } }
+        default { return @{ Mpv = 'x86_64';  YtDlp = 'yt-dlp.exe' } }
+    }
+}
+
+if ($env:YTSETUP_TEST) { return }
+if ($RegisterOnly) { try { Register-PlayerLinks } catch { } ; exit 0 }
+
+$A = Get-ArchInfo
+Say ''
+Say '  ==========================================================' 'White'
+Say '   One-time setup: getting your free video player' 'White'
+Say '  ==========================================================' 'White'
+Say '   Downloads mpv (the player), yt-dlp (talks to YouTube) and'
+Say '   ffmpeg (for saving files) into this folder: about 86 MB, once.'
+Say '   Nothing is installed into Windows. Delete the folder to remove it.'
+Say ''
+
+$tmp = Join-Path $env:TEMP ('yt-setup-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+New-Item -ItemType Directory -Path $Bin -Force | Out-Null
+try {
+    $mpvExe    = Join-Path $Bin 'mpv.exe'
+    $ytdlpExe  = Join-Path $Bin 'yt-dlp.exe'
+    $ffmpegExe = Join-Path $Bin 'ffmpeg.exe'
+    $sevenZr   = Join-Path $Bin '7zr.exe'
+    $needMpv    = -not (Test-Path $mpvExe)
+    $needFfmpeg = -not (Test-Path $ffmpegExe)
+    if ($needMpv -or $needFfmpeg) {
+        if (-not (Test-Path $sevenZr)) { Get-Download 'https://www.7-zip.org/a/7zr.exe' $sevenZr '7-Zip unpacker (0.6 MB)' }
+        $rel = Get-LatestRelease 'shinchiro/mpv-winbuild-cmake'
+        if ($needMpv) {
+            $a = Select-Asset $rel ('^mpv-' + $A.Mpv + '-\d{8}-git-[0-9a-f]+\.7z$')
+            $f = Join-Path $tmp $a.name
+            Get-Download $a.browser_download_url $f ('the mpv player ({0:N0} MB)' -f ($a.size / 1MB))
+            Install-7zPackage $f 'mpv.exe' $sevenZr $tmp
+        }
+        if ($needFfmpeg) {
+            $a = Select-Asset $rel ('^ffmpeg-' + $A.Mpv + '-git-[0-9a-f]+\.7z$')
+            $f = Join-Path $tmp $a.name
+            Get-Download $a.browser_download_url $f ('ffmpeg ({0:N0} MB)' -f ($a.size / 1MB))
+            Install-7zPackage $f 'ffmpeg.exe' $sevenZr $tmp
+        }
+    }
+    if (-not (Test-Path $ytdlpExe)) {
+        Get-Download ('https://github.com/yt-dlp/yt-dlp/releases/latest/download/' + $A.YtDlp) $ytdlpExe 'yt-dlp (about 24 MB)'
+    }
+    if (-not (Test-Path $mpvExe)) { throw 'mpv.exe is still missing after unpacking.' }
+    Register-PlayerLinks
+    New-DesktopShortcut
+    Say ''
+    Say '  [OK] All set! Your player is ready.' 'Green'
+    if ($env:DASHBOARD_URL -match '^https://') {
+        Say '  Opening your dashboard. Its "Play in mpv" buttons are now switched on.' 'Green'
+        Start-Process ($env:DASHBOARD_URL + '#mpv=1')
+    }
+    Start-Sleep -Seconds 2
+    exit 0
+} catch {
+    Say ''
+    Say ('  [!] Setup problem: ' + $_.Exception.Message) 'Red'
+    Say '      Check your internet connection, then open YouTube.bat again.' 'Yellow'
+    exit 1
+} finally {
+    Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+}
+#__setup_END__
+#__ytplay_BEGIN__
+param([string]$Url = '')
+# Opens videos from your dashboard in mpv (the "Play in mpv" buttons). Only plain YouTube video
+# IDs are accepted, so a web page can never make this script run anything else.
+$ErrorActionPreference = 'Stop'
+$Sandbox = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root    = Split-Path -Parent $Sandbox
+$Bin     = Join-Path $Root 'bin'
+$Mpv     = Join-Path $Bin 'mpv.exe'
+$Ytdlp   = Join-Path $Bin 'yt-dlp.exe'
+$Dl      = Join-Path $Root 'Downloads'
+$DryRun  = [bool]$env:YTPLAY_DRYRUN
+
+function Notify([string]$Text) {
+    if ($DryRun) { Write-Output ('NOTIFY: ' + $Text); return }
+    try { (New-Object -ComObject WScript.Shell).Popup($Text, 0, 'YouTube Player', 48) | Out-Null } catch { }
+}
+function Q([string]$s) { '"' + $s + '"' }
+function SQ([string]$s) { "'" + ($s -replace "'", "''") + "'" }
+function Start-App([string]$Exe, [string]$ArgLine) {
+    if ($DryRun) { Write-Output ('RUN: ' + $Exe + ' ' + $ArgLine); return }
+    Start-Process -FilePath $Exe -ArgumentList $ArgLine -WorkingDirectory $Root
+}
+
+$u = ($Url -replace '%2[Cc]', ',').Trim()
+$m = [regex]::Match($u, '^ytplay:/{0,3}(play|audio|dlvideo|dlaudio)/([A-Za-z0-9_-]{11}(?:,[A-Za-z0-9_-]{11}){0,199})/?\z', 'IgnoreCase')
+if (-not $m.Success) { Notify 'That link is not a YouTube video this player can open.'; exit 1 }
+$action = $m.Groups[1].Value.ToLowerInvariant()
+$ids    = $m.Groups[2].Value -split ','
+$urls   = @($ids | ForEach-Object { 'https://www.youtube.com/watch?v=' + $_ })
+
+if (-not $DryRun -and -not (Test-Path $Mpv)) {
+    Notify 'The player is not set up yet. Open YouTube.bat once to finish the setup, then try again.'
+    exit 1
+}
+
+$common = @(('--config-dir=' + (Q $Sandbox)), ('--script-opts=ytdl_hook-ytdl_path=' + (Q $Ytdlp)), '--hwdec=auto', '--save-watch-history', '--save-position-on-quit')
+$quoted = @($urls | ForEach-Object { Q $_ })
+
+if ($action -eq 'play') {
+    Start-App $Mpv ((@($common) + @('--force-window=immediate', (Q '--ytdl-format=bestvideo[height<=1080]+bestaudio/best[height<=1080]')) + $quoted) -join ' ')
+    exit 0
+}
+if ($action -eq 'audio') {
+    Start-App $Mpv ((@($common) + @('--no-video', '--force-window=yes', '--ytdl-format=bestaudio/best') + $quoted) -join ' ')
+    exit 0
+}
+
+# dlvideo / dlaudio: save into .\Downloads in a window that shows progress
+if (-not $DryRun) { New-Item -ItemType Directory -Force -Path $Dl | Out-Null }
+if ($action -eq 'dlvideo') { $fmtArgs = "-f 'bestvideo[height<=480]+bestaudio/best[height<=480]' --merge-output-format mp4" }
+else { $fmtArgs = '-x --audio-format m4a' }
+$out = Join-Path $Dl '%(title)s.%(ext)s'
+$cmd = '& ' + (SQ $Ytdlp) + ' --ffmpeg-location ' + (SQ $Bin) + ' ' + $fmtArgs + ' -o ' + (SQ $out) + ' ' + (($urls | ForEach-Object { SQ $_ }) -join ' ') +
+       "; Write-Host ''; if (`$LASTEXITCODE -eq 0) { Write-Host 'Done! Saved to the Downloads folder next to YouTube.bat.' -ForegroundColor Green; Invoke-Item " + (SQ $Dl) +
+       " } else { Write-Host 'Something went wrong (see above). Try option 5 in YouTube.bat to update yt-dlp.' -ForegroundColor Red }; Read-Host 'Press Enter to close'"
+if ($DryRun) { Write-Output ('DL: ' + $cmd); exit 0 }
+$enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+Start-Process -FilePath 'powershell.exe' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -EncodedCommand ' + $enc)
+exit 0
+#__ytplay_END__
+</script>
+<script type="text/javascript">
+/*! pako 2.1.0 https://github.com/nodeca/pako @license (MIT AND Zlib) */
+!function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"function"==typeof define&&define.amd?define(["exports"],e):e((t="undefined"!=typeof globalThis?globalThis:t||self).pako={})}(this,(function(t){"use strict";function e(t){let e=t.length;for(;--e>=0;)t[e]=0}const a=256,i=286,n=30,s=15,r=new Uint8Array([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0]),o=new Uint8Array([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13]),l=new Uint8Array([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,7]),h=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),d=new Array(576);e(d);const _=new Array(60);e(_);const f=new Array(512);e(f);const c=new Array(256);e(c);const u=new Array(29);e(u);const w=new Array(n);function m(t,e,a,i,n){this.static_tree=t,this.extra_bits=e,this.extra_base=a,this.elems=i,this.max_length=n,this.has_stree=t&&t.length}let b,g,p;function k(t,e){this.dyn_tree=t,this.max_code=0,this.stat_desc=e}e(w);const v=t=>t<256?f[t]:f[256+(t>>>7)],y=(t,e)=>{t.pending_buf[t.pending++]=255&e,t.pending_buf[t.pending++]=e>>>8&255},x=(t,e,a)=>{t.bi_valid>16-a?(t.bi_buf|=e<<t.bi_valid&65535,y(t,t.bi_buf),t.bi_buf=e>>16-t.bi_valid,t.bi_valid+=a-16):(t.bi_buf|=e<<t.bi_valid&65535,t.bi_valid+=a)},z=(t,e,a)=>{x(t,a[2*e],a[2*e+1])},A=(t,e)=>{let a=0;do{a|=1&t,t>>>=1,a<<=1}while(--e>0);return a>>>1},E=(t,e,a)=>{const i=new Array(16);let n,r,o=0;for(n=1;n<=s;n++)o=o+a[n-1]<<1,i[n]=o;for(r=0;r<=e;r++){let e=t[2*r+1];0!==e&&(t[2*r]=A(i[e]++,e))}},R=t=>{let e;for(e=0;e<i;e++)t.dyn_ltree[2*e]=0;for(e=0;e<n;e++)t.dyn_dtree[2*e]=0;for(e=0;e<19;e++)t.bl_tree[2*e]=0;t.dyn_ltree[512]=1,t.opt_len=t.static_len=0,t.sym_next=t.matches=0},Z=t=>{t.bi_valid>8?y(t,t.bi_buf):t.bi_valid>0&&(t.pending_buf[t.pending++]=t.bi_buf),t.bi_buf=0,t.bi_valid=0},U=(t,e,a,i)=>{const n=2*e,s=2*a;return t[n]<t[s]||t[n]===t[s]&&i[e]<=i[a]},S=(t,e,a)=>{const i=t.heap[a];let n=a<<1;for(;n<=t.heap_len&&(n<t.heap_len&&U(e,t.heap[n+1],t.heap[n],t.depth)&&n++,!U(e,i,t.heap[n],t.depth));)t.heap[a]=t.heap[n],a=n,n<<=1;t.heap[a]=i},D=(t,e,i)=>{let n,s,l,h,d=0;if(0!==t.sym_next)do{n=255&t.pending_buf[t.sym_buf+d++],n+=(255&t.pending_buf[t.sym_buf+d++])<<8,s=t.pending_buf[t.sym_buf+d++],0===n?z(t,s,e):(l=c[s],z(t,l+a+1,e),h=r[l],0!==h&&(s-=u[l],x(t,s,h)),n--,l=v(n),z(t,l,i),h=o[l],0!==h&&(n-=w[l],x(t,n,h)))}while(d<t.sym_next);z(t,256,e)},T=(t,e)=>{const a=e.dyn_tree,i=e.stat_desc.static_tree,n=e.stat_desc.has_stree,r=e.stat_desc.elems;let o,l,h,d=-1;for(t.heap_len=0,t.heap_max=573,o=0;o<r;o++)0!==a[2*o]?(t.heap[++t.heap_len]=d=o,t.depth[o]=0):a[2*o+1]=0;for(;t.heap_len<2;)h=t.heap[++t.heap_len]=d<2?++d:0,a[2*h]=1,t.depth[h]=0,t.opt_len--,n&&(t.static_len-=i[2*h+1]);for(e.max_code=d,o=t.heap_len>>1;o>=1;o--)S(t,a,o);h=r;do{o=t.heap[1],t.heap[1]=t.heap[t.heap_len--],S(t,a,1),l=t.heap[1],t.heap[--t.heap_max]=o,t.heap[--t.heap_max]=l,a[2*h]=a[2*o]+a[2*l],t.depth[h]=(t.depth[o]>=t.depth[l]?t.depth[o]:t.depth[l])+1,a[2*o+1]=a[2*l+1]=h,t.heap[1]=h++,S(t,a,1)}while(t.heap_len>=2);t.heap[--t.heap_max]=t.heap[1],((t,e)=>{const a=e.dyn_tree,i=e.max_code,n=e.stat_desc.static_tree,r=e.stat_desc.has_stree,o=e.stat_desc.extra_bits,l=e.stat_desc.extra_base,h=e.stat_desc.max_length;let d,_,f,c,u,w,m=0;for(c=0;c<=s;c++)t.bl_count[c]=0;for(a[2*t.heap[t.heap_max]+1]=0,d=t.heap_max+1;d<573;d++)_=t.heap[d],c=a[2*a[2*_+1]+1]+1,c>h&&(c=h,m++),a[2*_+1]=c,_>i||(t.bl_count[c]++,u=0,_>=l&&(u=o[_-l]),w=a[2*_],t.opt_len+=w*(c+u),r&&(t.static_len+=w*(n[2*_+1]+u)));if(0!==m){do{for(c=h-1;0===t.bl_count[c];)c--;t.bl_count[c]--,t.bl_count[c+1]+=2,t.bl_count[h]--,m-=2}while(m>0);for(c=h;0!==c;c--)for(_=t.bl_count[c];0!==_;)f=t.heap[--d],f>i||(a[2*f+1]!==c&&(t.opt_len+=(c-a[2*f+1])*a[2*f],a[2*f+1]=c),_--)}})(t,e),E(a,d,t.bl_count)},O=(t,e,a)=>{let i,n,s=-1,r=e[1],o=0,l=7,h=4;for(0===r&&(l=138,h=3),e[2*(a+1)+1]=65535,i=0;i<=a;i++)n=r,r=e[2*(i+1)+1],++o<l&&n===r||(o<h?t.bl_tree[2*n]+=o:0!==n?(n!==s&&t.bl_tree[2*n]++,t.bl_tree[32]++):o<=10?t.bl_tree[34]++:t.bl_tree[36]++,o=0,s=n,0===r?(l=138,h=3):n===r?(l=6,h=3):(l=7,h=4))},I=(t,e,a)=>{let i,n,s=-1,r=e[1],o=0,l=7,h=4;for(0===r&&(l=138,h=3),i=0;i<=a;i++)if(n=r,r=e[2*(i+1)+1],!(++o<l&&n===r)){if(o<h)do{z(t,n,t.bl_tree)}while(0!=--o);else 0!==n?(n!==s&&(z(t,n,t.bl_tree),o--),z(t,16,t.bl_tree),x(t,o-3,2)):o<=10?(z(t,17,t.bl_tree),x(t,o-3,3)):(z(t,18,t.bl_tree),x(t,o-11,7));o=0,s=n,0===r?(l=138,h=3):n===r?(l=6,h=3):(l=7,h=4)}};let F=!1;const L=(t,e,a,i)=>{x(t,0+(i?1:0),3),Z(t),y(t,a),y(t,~a),a&&t.pending_buf.set(t.window.subarray(e,e+a),t.pending),t.pending+=a};var N=(t,e,i,n)=>{let s,r,o=0;t.level>0?(2===t.strm.data_type&&(t.strm.data_type=(t=>{let e,i=4093624447;for(e=0;e<=31;e++,i>>>=1)if(1&i&&0!==t.dyn_ltree[2*e])return 0;if(0!==t.dyn_ltree[18]||0!==t.dyn_ltree[20]||0!==t.dyn_ltree[26])return 1;for(e=32;e<a;e++)if(0!==t.dyn_ltree[2*e])return 1;return 0})(t)),T(t,t.l_desc),T(t,t.d_desc),o=(t=>{let e;for(O(t,t.dyn_ltree,t.l_desc.max_code),O(t,t.dyn_dtree,t.d_desc.max_code),T(t,t.bl_desc),e=18;e>=3&&0===t.bl_tree[2*h[e]+1];e--);return t.opt_len+=3*(e+1)+5+5+4,e})(t),s=t.opt_len+3+7>>>3,r=t.static_len+3+7>>>3,r<=s&&(s=r)):s=r=i+5,i+4<=s&&-1!==e?L(t,e,i,n):4===t.strategy||r===s?(x(t,2+(n?1:0),3),D(t,d,_)):(x(t,4+(n?1:0),3),((t,e,a,i)=>{let n;for(x(t,e-257,5),x(t,a-1,5),x(t,i-4,4),n=0;n<i;n++)x(t,t.bl_tree[2*h[n]+1],3);I(t,t.dyn_ltree,e-1),I(t,t.dyn_dtree,a-1)})(t,t.l_desc.max_code+1,t.d_desc.max_code+1,o+1),D(t,t.dyn_ltree,t.dyn_dtree)),R(t),n&&Z(t)},B={_tr_init:t=>{F||((()=>{let t,e,a,h,k;const v=new Array(16);for(a=0,h=0;h<28;h++)for(u[h]=a,t=0;t<1<<r[h];t++)c[a++]=h;for(c[a-1]=h,k=0,h=0;h<16;h++)for(w[h]=k,t=0;t<1<<o[h];t++)f[k++]=h;for(k>>=7;h<n;h++)for(w[h]=k<<7,t=0;t<1<<o[h]-7;t++)f[256+k++]=h;for(e=0;e<=s;e++)v[e]=0;for(t=0;t<=143;)d[2*t+1]=8,t++,v[8]++;for(;t<=255;)d[2*t+1]=9,t++,v[9]++;for(;t<=279;)d[2*t+1]=7,t++,v[7]++;for(;t<=287;)d[2*t+1]=8,t++,v[8]++;for(E(d,287,v),t=0;t<n;t++)_[2*t+1]=5,_[2*t]=A(t,5);b=new m(d,r,257,i,s),g=new m(_,o,0,n,s),p=new m(new Array(0),l,0,19,7)})(),F=!0),t.l_desc=new k(t.dyn_ltree,b),t.d_desc=new k(t.dyn_dtree,g),t.bl_desc=new k(t.bl_tree,p),t.bi_buf=0,t.bi_valid=0,R(t)},_tr_stored_block:L,_tr_flush_block:N,_tr_tally:(t,e,i)=>(t.pending_buf[t.sym_buf+t.sym_next++]=e,t.pending_buf[t.sym_buf+t.sym_next++]=e>>8,t.pending_buf[t.sym_buf+t.sym_next++]=i,0===e?t.dyn_ltree[2*i]++:(t.matches++,e--,t.dyn_ltree[2*(c[i]+a+1)]++,t.dyn_dtree[2*v(e)]++),t.sym_next===t.sym_end),_tr_align:t=>{x(t,2,3),z(t,256,d),(t=>{16===t.bi_valid?(y(t,t.bi_buf),t.bi_buf=0,t.bi_valid=0):t.bi_valid>=8&&(t.pending_buf[t.pending++]=255&t.bi_buf,t.bi_buf>>=8,t.bi_valid-=8)})(t)}};var C=(t,e,a,i)=>{let n=65535&t|0,s=t>>>16&65535|0,r=0;for(;0!==a;){r=a>2e3?2e3:a,a-=r;do{n=n+e[i++]|0,s=s+n|0}while(--r);n%=65521,s%=65521}return n|s<<16|0};const M=new Uint32Array((()=>{let t,e=[];for(var a=0;a<256;a++){t=a;for(var i=0;i<8;i++)t=1&t?3988292384^t>>>1:t>>>1;e[a]=t}return e})());var H=(t,e,a,i)=>{const n=M,s=i+a;t^=-1;for(let a=i;a<s;a++)t=t>>>8^n[255&(t^e[a])];return-1^t},j={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"},K={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_MEM_ERROR:-4,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8};const{_tr_init:P,_tr_stored_block:Y,_tr_flush_block:G,_tr_tally:X,_tr_align:W}=B,{Z_NO_FLUSH:q,Z_PARTIAL_FLUSH:J,Z_FULL_FLUSH:Q,Z_FINISH:V,Z_BLOCK:$,Z_OK:tt,Z_STREAM_END:et,Z_STREAM_ERROR:at,Z_DATA_ERROR:it,Z_BUF_ERROR:nt,Z_DEFAULT_COMPRESSION:st,Z_FILTERED:rt,Z_HUFFMAN_ONLY:ot,Z_RLE:lt,Z_FIXED:ht,Z_DEFAULT_STRATEGY:dt,Z_UNKNOWN:_t,Z_DEFLATED:ft}=K,ct=258,ut=262,wt=42,mt=113,bt=666,gt=(t,e)=>(t.msg=j[e],e),pt=t=>2*t-(t>4?9:0),kt=t=>{let e=t.length;for(;--e>=0;)t[e]=0},vt=t=>{let e,a,i,n=t.w_size;e=t.hash_size,i=e;do{a=t.head[--i],t.head[i]=a>=n?a-n:0}while(--e);e=n,i=e;do{a=t.prev[--i],t.prev[i]=a>=n?a-n:0}while(--e)};let yt=(t,e,a)=>(e<<t.hash_shift^a)&t.hash_mask;const xt=t=>{const e=t.state;let a=e.pending;a>t.avail_out&&(a=t.avail_out),0!==a&&(t.output.set(e.pending_buf.subarray(e.pending_out,e.pending_out+a),t.next_out),t.next_out+=a,e.pending_out+=a,t.total_out+=a,t.avail_out-=a,e.pending-=a,0===e.pending&&(e.pending_out=0))},zt=(t,e)=>{G(t,t.block_start>=0?t.block_start:-1,t.strstart-t.block_start,e),t.block_start=t.strstart,xt(t.strm)},At=(t,e)=>{t.pending_buf[t.pending++]=e},Et=(t,e)=>{t.pending_buf[t.pending++]=e>>>8&255,t.pending_buf[t.pending++]=255&e},Rt=(t,e,a,i)=>{let n=t.avail_in;return n>i&&(n=i),0===n?0:(t.avail_in-=n,e.set(t.input.subarray(t.next_in,t.next_in+n),a),1===t.state.wrap?t.adler=C(t.adler,e,n,a):2===t.state.wrap&&(t.adler=H(t.adler,e,n,a)),t.next_in+=n,t.total_in+=n,n)},Zt=(t,e)=>{let a,i,n=t.max_chain_length,s=t.strstart,r=t.prev_length,o=t.nice_match;const l=t.strstart>t.w_size-ut?t.strstart-(t.w_size-ut):0,h=t.window,d=t.w_mask,_=t.prev,f=t.strstart+ct;let c=h[s+r-1],u=h[s+r];t.prev_length>=t.good_match&&(n>>=2),o>t.lookahead&&(o=t.lookahead);do{if(a=e,h[a+r]===u&&h[a+r-1]===c&&h[a]===h[s]&&h[++a]===h[s+1]){s+=2,a++;do{}while(h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&h[++s]===h[++a]&&s<f);if(i=ct-(f-s),s=f-ct,i>r){if(t.match_start=e,r=i,i>=o)break;c=h[s+r-1],u=h[s+r]}}}while((e=_[e&d])>l&&0!=--n);return r<=t.lookahead?r:t.lookahead},Ut=t=>{const e=t.w_size;let a,i,n;do{if(i=t.window_size-t.lookahead-t.strstart,t.strstart>=e+(e-ut)&&(t.window.set(t.window.subarray(e,e+e-i),0),t.match_start-=e,t.strstart-=e,t.block_start-=e,t.insert>t.strstart&&(t.insert=t.strstart),vt(t),i+=e),0===t.strm.avail_in)break;if(a=Rt(t.strm,t.window,t.strstart+t.lookahead,i),t.lookahead+=a,t.lookahead+t.insert>=3)for(n=t.strstart-t.insert,t.ins_h=t.window[n],t.ins_h=yt(t,t.ins_h,t.window[n+1]);t.insert&&(t.ins_h=yt(t,t.ins_h,t.window[n+3-1]),t.prev[n&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=n,n++,t.insert--,!(t.lookahead+t.insert<3)););}while(t.lookahead<ut&&0!==t.strm.avail_in)},St=(t,e)=>{let a,i,n,s=t.pending_buf_size-5>t.w_size?t.w_size:t.pending_buf_size-5,r=0,o=t.strm.avail_in;do{if(a=65535,n=t.bi_valid+42>>3,t.strm.avail_out<n)break;if(n=t.strm.avail_out-n,i=t.strstart-t.block_start,a>i+t.strm.avail_in&&(a=i+t.strm.avail_in),a>n&&(a=n),a<s&&(0===a&&e!==V||e===q||a!==i+t.strm.avail_in))break;r=e===V&&a===i+t.strm.avail_in?1:0,Y(t,0,0,r),t.pending_buf[t.pending-4]=a,t.pending_buf[t.pending-3]=a>>8,t.pending_buf[t.pending-2]=~a,t.pending_buf[t.pending-1]=~a>>8,xt(t.strm),i&&(i>a&&(i=a),t.strm.output.set(t.window.subarray(t.block_start,t.block_start+i),t.strm.next_out),t.strm.next_out+=i,t.strm.avail_out-=i,t.strm.total_out+=i,t.block_start+=i,a-=i),a&&(Rt(t.strm,t.strm.output,t.strm.next_out,a),t.strm.next_out+=a,t.strm.avail_out-=a,t.strm.total_out+=a)}while(0===r);return o-=t.strm.avail_in,o&&(o>=t.w_size?(t.matches=2,t.window.set(t.strm.input.subarray(t.strm.next_in-t.w_size,t.strm.next_in),0),t.strstart=t.w_size,t.insert=t.strstart):(t.window_size-t.strstart<=o&&(t.strstart-=t.w_size,t.window.set(t.window.subarray(t.w_size,t.w_size+t.strstart),0),t.matches<2&&t.matches++,t.insert>t.strstart&&(t.insert=t.strstart)),t.window.set(t.strm.input.subarray(t.strm.next_in-o,t.strm.next_in),t.strstart),t.strstart+=o,t.insert+=o>t.w_size-t.insert?t.w_size-t.insert:o),t.block_start=t.strstart),t.high_water<t.strstart&&(t.high_water=t.strstart),r?4:e!==q&&e!==V&&0===t.strm.avail_in&&t.strstart===t.block_start?2:(n=t.window_size-t.strstart,t.strm.avail_in>n&&t.block_start>=t.w_size&&(t.block_start-=t.w_size,t.strstart-=t.w_size,t.window.set(t.window.subarray(t.w_size,t.w_size+t.strstart),0),t.matches<2&&t.matches++,n+=t.w_size,t.insert>t.strstart&&(t.insert=t.strstart)),n>t.strm.avail_in&&(n=t.strm.avail_in),n&&(Rt(t.strm,t.window,t.strstart,n),t.strstart+=n,t.insert+=n>t.w_size-t.insert?t.w_size-t.insert:n),t.high_water<t.strstart&&(t.high_water=t.strstart),n=t.bi_valid+42>>3,n=t.pending_buf_size-n>65535?65535:t.pending_buf_size-n,s=n>t.w_size?t.w_size:n,i=t.strstart-t.block_start,(i>=s||(i||e===V)&&e!==q&&0===t.strm.avail_in&&i<=n)&&(a=i>n?n:i,r=e===V&&0===t.strm.avail_in&&a===i?1:0,Y(t,t.block_start,a,r),t.block_start+=a,xt(t.strm)),r?3:1)},Dt=(t,e)=>{let a,i;for(;;){if(t.lookahead<ut){if(Ut(t),t.lookahead<ut&&e===q)return 1;if(0===t.lookahead)break}if(a=0,t.lookahead>=3&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart),0!==a&&t.strstart-a<=t.w_size-ut&&(t.match_length=Zt(t,a)),t.match_length>=3)if(i=X(t,t.strstart-t.match_start,t.match_length-3),t.lookahead-=t.match_length,t.match_length<=t.max_lazy_match&&t.lookahead>=3){t.match_length--;do{t.strstart++,t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart}while(0!=--t.match_length);t.strstart++}else t.strstart+=t.match_length,t.match_length=0,t.ins_h=t.window[t.strstart],t.ins_h=yt(t,t.ins_h,t.window[t.strstart+1]);else i=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++;if(i&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=t.strstart<2?t.strstart:2,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2},Tt=(t,e)=>{let a,i,n;for(;;){if(t.lookahead<ut){if(Ut(t),t.lookahead<ut&&e===q)return 1;if(0===t.lookahead)break}if(a=0,t.lookahead>=3&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart),t.prev_length=t.match_length,t.prev_match=t.match_start,t.match_length=2,0!==a&&t.prev_length<t.max_lazy_match&&t.strstart-a<=t.w_size-ut&&(t.match_length=Zt(t,a),t.match_length<=5&&(t.strategy===rt||3===t.match_length&&t.strstart-t.match_start>4096)&&(t.match_length=2)),t.prev_length>=3&&t.match_length<=t.prev_length){n=t.strstart+t.lookahead-3,i=X(t,t.strstart-1-t.prev_match,t.prev_length-3),t.lookahead-=t.prev_length-1,t.prev_length-=2;do{++t.strstart<=n&&(t.ins_h=yt(t,t.ins_h,t.window[t.strstart+3-1]),a=t.prev[t.strstart&t.w_mask]=t.head[t.ins_h],t.head[t.ins_h]=t.strstart)}while(0!=--t.prev_length);if(t.match_available=0,t.match_length=2,t.strstart++,i&&(zt(t,!1),0===t.strm.avail_out))return 1}else if(t.match_available){if(i=X(t,0,t.window[t.strstart-1]),i&&zt(t,!1),t.strstart++,t.lookahead--,0===t.strm.avail_out)return 1}else t.match_available=1,t.strstart++,t.lookahead--}return t.match_available&&(i=X(t,0,t.window[t.strstart-1]),t.match_available=0),t.insert=t.strstart<2?t.strstart:2,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2};function Ot(t,e,a,i,n){this.good_length=t,this.max_lazy=e,this.nice_length=a,this.max_chain=i,this.func=n}const It=[new Ot(0,0,0,0,St),new Ot(4,4,8,4,Dt),new Ot(4,5,16,8,Dt),new Ot(4,6,32,32,Dt),new Ot(4,4,16,16,Tt),new Ot(8,16,32,32,Tt),new Ot(8,16,128,128,Tt),new Ot(8,32,128,256,Tt),new Ot(32,128,258,1024,Tt),new Ot(32,258,258,4096,Tt)];function Ft(){this.strm=null,this.status=0,this.pending_buf=null,this.pending_buf_size=0,this.pending_out=0,this.pending=0,this.wrap=0,this.gzhead=null,this.gzindex=0,this.method=ft,this.last_flush=-1,this.w_size=0,this.w_bits=0,this.w_mask=0,this.window=null,this.window_size=0,this.prev=null,this.head=null,this.ins_h=0,this.hash_size=0,this.hash_bits=0,this.hash_mask=0,this.hash_shift=0,this.block_start=0,this.match_length=0,this.prev_match=0,this.match_available=0,this.strstart=0,this.match_start=0,this.lookahead=0,this.prev_length=0,this.max_chain_length=0,this.max_lazy_match=0,this.level=0,this.strategy=0,this.good_match=0,this.nice_match=0,this.dyn_ltree=new Uint16Array(1146),this.dyn_dtree=new Uint16Array(122),this.bl_tree=new Uint16Array(78),kt(this.dyn_ltree),kt(this.dyn_dtree),kt(this.bl_tree),this.l_desc=null,this.d_desc=null,this.bl_desc=null,this.bl_count=new Uint16Array(16),this.heap=new Uint16Array(573),kt(this.heap),this.heap_len=0,this.heap_max=0,this.depth=new Uint16Array(573),kt(this.depth),this.sym_buf=0,this.lit_bufsize=0,this.sym_next=0,this.sym_end=0,this.opt_len=0,this.static_len=0,this.matches=0,this.insert=0,this.bi_buf=0,this.bi_valid=0}const Lt=t=>{if(!t)return 1;const e=t.state;return!e||e.strm!==t||e.status!==wt&&57!==e.status&&69!==e.status&&73!==e.status&&91!==e.status&&103!==e.status&&e.status!==mt&&e.status!==bt?1:0},Nt=t=>{if(Lt(t))return gt(t,at);t.total_in=t.total_out=0,t.data_type=_t;const e=t.state;return e.pending=0,e.pending_out=0,e.wrap<0&&(e.wrap=-e.wrap),e.status=2===e.wrap?57:e.wrap?wt:mt,t.adler=2===e.wrap?0:1,e.last_flush=-2,P(e),tt},Bt=t=>{const e=Nt(t);var a;return e===tt&&((a=t.state).window_size=2*a.w_size,kt(a.head),a.max_lazy_match=It[a.level].max_lazy,a.good_match=It[a.level].good_length,a.nice_match=It[a.level].nice_length,a.max_chain_length=It[a.level].max_chain,a.strstart=0,a.block_start=0,a.lookahead=0,a.insert=0,a.match_length=a.prev_length=2,a.match_available=0,a.ins_h=0),e},Ct=(t,e,a,i,n,s)=>{if(!t)return at;let r=1;if(e===st&&(e=6),i<0?(r=0,i=-i):i>15&&(r=2,i-=16),n<1||n>9||a!==ft||i<8||i>15||e<0||e>9||s<0||s>ht||8===i&&1!==r)return gt(t,at);8===i&&(i=9);const o=new Ft;return t.state=o,o.strm=t,o.status=wt,o.wrap=r,o.gzhead=null,o.w_bits=i,o.w_size=1<<o.w_bits,o.w_mask=o.w_size-1,o.hash_bits=n+7,o.hash_size=1<<o.hash_bits,o.hash_mask=o.hash_size-1,o.hash_shift=~~((o.hash_bits+3-1)/3),o.window=new Uint8Array(2*o.w_size),o.head=new Uint16Array(o.hash_size),o.prev=new Uint16Array(o.w_size),o.lit_bufsize=1<<n+6,o.pending_buf_size=4*o.lit_bufsize,o.pending_buf=new Uint8Array(o.pending_buf_size),o.sym_buf=o.lit_bufsize,o.sym_end=3*(o.lit_bufsize-1),o.level=e,o.strategy=s,o.method=a,Bt(t)};var Mt={deflateInit:(t,e)=>Ct(t,e,ft,15,8,dt),deflateInit2:Ct,deflateReset:Bt,deflateResetKeep:Nt,deflateSetHeader:(t,e)=>Lt(t)||2!==t.state.wrap?at:(t.state.gzhead=e,tt),deflate:(t,e)=>{if(Lt(t)||e>$||e<0)return t?gt(t,at):at;const a=t.state;if(!t.output||0!==t.avail_in&&!t.input||a.status===bt&&e!==V)return gt(t,0===t.avail_out?nt:at);const i=a.last_flush;if(a.last_flush=e,0!==a.pending){if(xt(t),0===t.avail_out)return a.last_flush=-1,tt}else if(0===t.avail_in&&pt(e)<=pt(i)&&e!==V)return gt(t,nt);if(a.status===bt&&0!==t.avail_in)return gt(t,nt);if(a.status===wt&&0===a.wrap&&(a.status=mt),a.status===wt){let e=ft+(a.w_bits-8<<4)<<8,i=-1;if(i=a.strategy>=ot||a.level<2?0:a.level<6?1:6===a.level?2:3,e|=i<<6,0!==a.strstart&&(e|=32),e+=31-e%31,Et(a,e),0!==a.strstart&&(Et(a,t.adler>>>16),Et(a,65535&t.adler)),t.adler=1,a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt}if(57===a.status)if(t.adler=0,At(a,31),At(a,139),At(a,8),a.gzhead)At(a,(a.gzhead.text?1:0)+(a.gzhead.hcrc?2:0)+(a.gzhead.extra?4:0)+(a.gzhead.name?8:0)+(a.gzhead.comment?16:0)),At(a,255&a.gzhead.time),At(a,a.gzhead.time>>8&255),At(a,a.gzhead.time>>16&255),At(a,a.gzhead.time>>24&255),At(a,9===a.level?2:a.strategy>=ot||a.level<2?4:0),At(a,255&a.gzhead.os),a.gzhead.extra&&a.gzhead.extra.length&&(At(a,255&a.gzhead.extra.length),At(a,a.gzhead.extra.length>>8&255)),a.gzhead.hcrc&&(t.adler=H(t.adler,a.pending_buf,a.pending,0)),a.gzindex=0,a.status=69;else if(At(a,0),At(a,0),At(a,0),At(a,0),At(a,0),At(a,9===a.level?2:a.strategy>=ot||a.level<2?4:0),At(a,3),a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt;if(69===a.status){if(a.gzhead.extra){let e=a.pending,i=(65535&a.gzhead.extra.length)-a.gzindex;for(;a.pending+i>a.pending_buf_size;){let n=a.pending_buf_size-a.pending;if(a.pending_buf.set(a.gzhead.extra.subarray(a.gzindex,a.gzindex+n),a.pending),a.pending=a.pending_buf_size,a.gzhead.hcrc&&a.pending>e&&(t.adler=H(t.adler,a.pending_buf,a.pending-e,e)),a.gzindex+=n,xt(t),0!==a.pending)return a.last_flush=-1,tt;e=0,i-=n}let n=new Uint8Array(a.gzhead.extra);a.pending_buf.set(n.subarray(a.gzindex,a.gzindex+i),a.pending),a.pending+=i,a.gzhead.hcrc&&a.pending>e&&(t.adler=H(t.adler,a.pending_buf,a.pending-e,e)),a.gzindex=0}a.status=73}if(73===a.status){if(a.gzhead.name){let e,i=a.pending;do{if(a.pending===a.pending_buf_size){if(a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),xt(t),0!==a.pending)return a.last_flush=-1,tt;i=0}e=a.gzindex<a.gzhead.name.length?255&a.gzhead.name.charCodeAt(a.gzindex++):0,At(a,e)}while(0!==e);a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),a.gzindex=0}a.status=91}if(91===a.status){if(a.gzhead.comment){let e,i=a.pending;do{if(a.pending===a.pending_buf_size){if(a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i)),xt(t),0!==a.pending)return a.last_flush=-1,tt;i=0}e=a.gzindex<a.gzhead.comment.length?255&a.gzhead.comment.charCodeAt(a.gzindex++):0,At(a,e)}while(0!==e);a.gzhead.hcrc&&a.pending>i&&(t.adler=H(t.adler,a.pending_buf,a.pending-i,i))}a.status=103}if(103===a.status){if(a.gzhead.hcrc){if(a.pending+2>a.pending_buf_size&&(xt(t),0!==a.pending))return a.last_flush=-1,tt;At(a,255&t.adler),At(a,t.adler>>8&255),t.adler=0}if(a.status=mt,xt(t),0!==a.pending)return a.last_flush=-1,tt}if(0!==t.avail_in||0!==a.lookahead||e!==q&&a.status!==bt){let i=0===a.level?St(a,e):a.strategy===ot?((t,e)=>{let a;for(;;){if(0===t.lookahead&&(Ut(t),0===t.lookahead)){if(e===q)return 1;break}if(t.match_length=0,a=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++,a&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=0,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2})(a,e):a.strategy===lt?((t,e)=>{let a,i,n,s;const r=t.window;for(;;){if(t.lookahead<=ct){if(Ut(t),t.lookahead<=ct&&e===q)return 1;if(0===t.lookahead)break}if(t.match_length=0,t.lookahead>=3&&t.strstart>0&&(n=t.strstart-1,i=r[n],i===r[++n]&&i===r[++n]&&i===r[++n])){s=t.strstart+ct;do{}while(i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&i===r[++n]&&n<s);t.match_length=ct-(s-n),t.match_length>t.lookahead&&(t.match_length=t.lookahead)}if(t.match_length>=3?(a=X(t,1,t.match_length-3),t.lookahead-=t.match_length,t.strstart+=t.match_length,t.match_length=0):(a=X(t,0,t.window[t.strstart]),t.lookahead--,t.strstart++),a&&(zt(t,!1),0===t.strm.avail_out))return 1}return t.insert=0,e===V?(zt(t,!0),0===t.strm.avail_out?3:4):t.sym_next&&(zt(t,!1),0===t.strm.avail_out)?1:2})(a,e):It[a.level].func(a,e);if(3!==i&&4!==i||(a.status=bt),1===i||3===i)return 0===t.avail_out&&(a.last_flush=-1),tt;if(2===i&&(e===J?W(a):e!==$&&(Y(a,0,0,!1),e===Q&&(kt(a.head),0===a.lookahead&&(a.strstart=0,a.block_start=0,a.insert=0))),xt(t),0===t.avail_out))return a.last_flush=-1,tt}return e!==V?tt:a.wrap<=0?et:(2===a.wrap?(At(a,255&t.adler),At(a,t.adler>>8&255),At(a,t.adler>>16&255),At(a,t.adler>>24&255),At(a,255&t.total_in),At(a,t.total_in>>8&255),At(a,t.total_in>>16&255),At(a,t.total_in>>24&255)):(Et(a,t.adler>>>16),Et(a,65535&t.adler)),xt(t),a.wrap>0&&(a.wrap=-a.wrap),0!==a.pending?tt:et)},deflateEnd:t=>{if(Lt(t))return at;const e=t.state.status;return t.state=null,e===mt?gt(t,it):tt},deflateSetDictionary:(t,e)=>{let a=e.length;if(Lt(t))return at;const i=t.state,n=i.wrap;if(2===n||1===n&&i.status!==wt||i.lookahead)return at;if(1===n&&(t.adler=C(t.adler,e,a,0)),i.wrap=0,a>=i.w_size){0===n&&(kt(i.head),i.strstart=0,i.block_start=0,i.insert=0);let t=new Uint8Array(i.w_size);t.set(e.subarray(a-i.w_size,a),0),e=t,a=i.w_size}const s=t.avail_in,r=t.next_in,o=t.input;for(t.avail_in=a,t.next_in=0,t.input=e,Ut(i);i.lookahead>=3;){let t=i.strstart,e=i.lookahead-2;do{i.ins_h=yt(i,i.ins_h,i.window[t+3-1]),i.prev[t&i.w_mask]=i.head[i.ins_h],i.head[i.ins_h]=t,t++}while(--e);i.strstart=t,i.lookahead=2,Ut(i)}return i.strstart+=i.lookahead,i.block_start=i.strstart,i.insert=i.lookahead,i.lookahead=0,i.match_length=i.prev_length=2,i.match_available=0,t.next_in=r,t.input=o,t.avail_in=s,i.wrap=n,tt},deflateInfo:"pako deflate (from Nodeca project)"};const Ht=(t,e)=>Object.prototype.hasOwnProperty.call(t,e);var jt=function(t){const e=Array.prototype.slice.call(arguments,1);for(;e.length;){const a=e.shift();if(a){if("object"!=typeof a)throw new TypeError(a+"must be non-object");for(const e in a)Ht(a,e)&&(t[e]=a[e])}}return t},Kt=t=>{let e=0;for(let a=0,i=t.length;a<i;a++)e+=t[a].length;const a=new Uint8Array(e);for(let e=0,i=0,n=t.length;e<n;e++){let n=t[e];a.set(n,i),i+=n.length}return a};let Pt=!0;try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(t){Pt=!1}const Yt=new Uint8Array(256);for(let t=0;t<256;t++)Yt[t]=t>=252?6:t>=248?5:t>=240?4:t>=224?3:t>=192?2:1;Yt[254]=Yt[254]=1;var Gt=t=>{if("function"==typeof TextEncoder&&TextEncoder.prototype.encode)return(new TextEncoder).encode(t);let e,a,i,n,s,r=t.length,o=0;for(n=0;n<r;n++)a=t.charCodeAt(n),55296==(64512&a)&&n+1<r&&(i=t.charCodeAt(n+1),56320==(64512&i)&&(a=65536+(a-55296<<10)+(i-56320),n++)),o+=a<128?1:a<2048?2:a<65536?3:4;for(e=new Uint8Array(o),s=0,n=0;s<o;n++)a=t.charCodeAt(n),55296==(64512&a)&&n+1<r&&(i=t.charCodeAt(n+1),56320==(64512&i)&&(a=65536+(a-55296<<10)+(i-56320),n++)),a<128?e[s++]=a:a<2048?(e[s++]=192|a>>>6,e[s++]=128|63&a):a<65536?(e[s++]=224|a>>>12,e[s++]=128|a>>>6&63,e[s++]=128|63&a):(e[s++]=240|a>>>18,e[s++]=128|a>>>12&63,e[s++]=128|a>>>6&63,e[s++]=128|63&a);return e},Xt=(t,e)=>{const a=e||t.length;if("function"==typeof TextDecoder&&TextDecoder.prototype.decode)return(new TextDecoder).decode(t.subarray(0,e));let i,n;const s=new Array(2*a);for(n=0,i=0;i<a;){let e=t[i++];if(e<128){s[n++]=e;continue}let r=Yt[e];if(r>4)s[n++]=65533,i+=r-1;else{for(e&=2===r?31:3===r?15:7;r>1&&i<a;)e=e<<6|63&t[i++],r--;r>1?s[n++]=65533:e<65536?s[n++]=e:(e-=65536,s[n++]=55296|e>>10&1023,s[n++]=56320|1023&e)}}return((t,e)=>{if(e<65534&&t.subarray&&Pt)return String.fromCharCode.apply(null,t.length===e?t:t.subarray(0,e));let a="";for(let i=0;i<e;i++)a+=String.fromCharCode(t[i]);return a})(s,n)},Wt=(t,e)=>{(e=e||t.length)>t.length&&(e=t.length);let a=e-1;for(;a>=0&&128==(192&t[a]);)a--;return a<0||0===a?e:a+Yt[t[a]]>e?a:e};var qt=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0};const Jt=Object.prototype.toString,{Z_NO_FLUSH:Qt,Z_SYNC_FLUSH:Vt,Z_FULL_FLUSH:$t,Z_FINISH:te,Z_OK:ee,Z_STREAM_END:ae,Z_DEFAULT_COMPRESSION:ie,Z_DEFAULT_STRATEGY:ne,Z_DEFLATED:se}=K;function re(t){this.options=jt({level:ie,method:se,chunkSize:16384,windowBits:15,memLevel:8,strategy:ne},t||{});let e=this.options;e.raw&&e.windowBits>0?e.windowBits=-e.windowBits:e.gzip&&e.windowBits>0&&e.windowBits<16&&(e.windowBits+=16),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new qt,this.strm.avail_out=0;let a=Mt.deflateInit2(this.strm,e.level,e.method,e.windowBits,e.memLevel,e.strategy);if(a!==ee)throw new Error(j[a]);if(e.header&&Mt.deflateSetHeader(this.strm,e.header),e.dictionary){let t;if(t="string"==typeof e.dictionary?Gt(e.dictionary):"[object ArrayBuffer]"===Jt.call(e.dictionary)?new Uint8Array(e.dictionary):e.dictionary,a=Mt.deflateSetDictionary(this.strm,t),a!==ee)throw new Error(j[a]);this._dict_set=!0}}function oe(t,e){const a=new re(e);if(a.push(t,!0),a.err)throw a.msg||j[a.err];return a.result}re.prototype.push=function(t,e){const a=this.strm,i=this.options.chunkSize;let n,s;if(this.ended)return!1;for(s=e===~~e?e:!0===e?te:Qt,"string"==typeof t?a.input=Gt(t):"[object ArrayBuffer]"===Jt.call(t)?a.input=new Uint8Array(t):a.input=t,a.next_in=0,a.avail_in=a.input.length;;)if(0===a.avail_out&&(a.output=new Uint8Array(i),a.next_out=0,a.avail_out=i),(s===Vt||s===$t)&&a.avail_out<=6)this.onData(a.output.subarray(0,a.next_out)),a.avail_out=0;else{if(n=Mt.deflate(a,s),n===ae)return a.next_out>0&&this.onData(a.output.subarray(0,a.next_out)),n=Mt.deflateEnd(this.strm),this.onEnd(n),this.ended=!0,n===ee;if(0!==a.avail_out){if(s>0&&a.next_out>0)this.onData(a.output.subarray(0,a.next_out)),a.avail_out=0;else if(0===a.avail_in)break}else this.onData(a.output)}return!0},re.prototype.onData=function(t){this.chunks.push(t)},re.prototype.onEnd=function(t){t===ee&&(this.result=Kt(this.chunks)),this.chunks=[],this.err=t,this.msg=this.strm.msg};var le={Deflate:re,deflate:oe,deflateRaw:function(t,e){return(e=e||{}).raw=!0,oe(t,e)},gzip:function(t,e){return(e=e||{}).gzip=!0,oe(t,e)},constants:K};const he=16209;var de=function(t,e){let a,i,n,s,r,o,l,h,d,_,f,c,u,w,m,b,g,p,k,v,y,x,z,A;const E=t.state;a=t.next_in,z=t.input,i=a+(t.avail_in-5),n=t.next_out,A=t.output,s=n-(e-t.avail_out),r=n+(t.avail_out-257),o=E.dmax,l=E.wsize,h=E.whave,d=E.wnext,_=E.window,f=E.hold,c=E.bits,u=E.lencode,w=E.distcode,m=(1<<E.lenbits)-1,b=(1<<E.distbits)-1;t:do{c<15&&(f+=z[a++]<<c,c+=8,f+=z[a++]<<c,c+=8),g=u[f&m];e:for(;;){if(p=g>>>24,f>>>=p,c-=p,p=g>>>16&255,0===p)A[n++]=65535&g;else{if(!(16&p)){if(0==(64&p)){g=u[(65535&g)+(f&(1<<p)-1)];continue e}if(32&p){E.mode=16191;break t}t.msg="invalid literal/length code",E.mode=he;break t}k=65535&g,p&=15,p&&(c<p&&(f+=z[a++]<<c,c+=8),k+=f&(1<<p)-1,f>>>=p,c-=p),c<15&&(f+=z[a++]<<c,c+=8,f+=z[a++]<<c,c+=8),g=w[f&b];a:for(;;){if(p=g>>>24,f>>>=p,c-=p,p=g>>>16&255,!(16&p)){if(0==(64&p)){g=w[(65535&g)+(f&(1<<p)-1)];continue a}t.msg="invalid distance code",E.mode=he;break t}if(v=65535&g,p&=15,c<p&&(f+=z[a++]<<c,c+=8,c<p&&(f+=z[a++]<<c,c+=8)),v+=f&(1<<p)-1,v>o){t.msg="invalid distance too far back",E.mode=he;break t}if(f>>>=p,c-=p,p=n-s,v>p){if(p=v-p,p>h&&E.sane){t.msg="invalid distance too far back",E.mode=he;break t}if(y=0,x=_,0===d){if(y+=l-p,p<k){k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}}else if(d<p){if(y+=l+d-p,p-=d,p<k){k-=p;do{A[n++]=_[y++]}while(--p);if(y=0,d<k){p=d,k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}}}else if(y+=d-p,p<k){k-=p;do{A[n++]=_[y++]}while(--p);y=n-v,x=A}for(;k>2;)A[n++]=x[y++],A[n++]=x[y++],A[n++]=x[y++],k-=3;k&&(A[n++]=x[y++],k>1&&(A[n++]=x[y++]))}else{y=n-v;do{A[n++]=A[y++],A[n++]=A[y++],A[n++]=A[y++],k-=3}while(k>2);k&&(A[n++]=A[y++],k>1&&(A[n++]=A[y++]))}break}}break}}while(a<i&&n<r);k=c>>3,a-=k,c-=k<<3,f&=(1<<c)-1,t.next_in=a,t.next_out=n,t.avail_in=a<i?i-a+5:5-(a-i),t.avail_out=n<r?r-n+257:257-(n-r),E.hold=f,E.bits=c};const _e=15,fe=new Uint16Array([3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0]),ce=new Uint8Array([16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78]),ue=new Uint16Array([1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0]),we=new Uint8Array([16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64]);var me=(t,e,a,i,n,s,r,o)=>{const l=o.bits;let h,d,_,f,c,u,w=0,m=0,b=0,g=0,p=0,k=0,v=0,y=0,x=0,z=0,A=null;const E=new Uint16Array(16),R=new Uint16Array(16);let Z,U,S,D=null;for(w=0;w<=_e;w++)E[w]=0;for(m=0;m<i;m++)E[e[a+m]]++;for(p=l,g=_e;g>=1&&0===E[g];g--);if(p>g&&(p=g),0===g)return n[s++]=20971520,n[s++]=20971520,o.bits=1,0;for(b=1;b<g&&0===E[b];b++);for(p<b&&(p=b),y=1,w=1;w<=_e;w++)if(y<<=1,y-=E[w],y<0)return-1;if(y>0&&(0===t||1!==g))return-1;for(R[1]=0,w=1;w<_e;w++)R[w+1]=R[w]+E[w];for(m=0;m<i;m++)0!==e[a+m]&&(r[R[e[a+m]]++]=m);if(0===t?(A=D=r,u=20):1===t?(A=fe,D=ce,u=257):(A=ue,D=we,u=0),z=0,m=0,w=b,c=s,k=p,v=0,_=-1,x=1<<p,f=x-1,1===t&&x>852||2===t&&x>592)return 1;for(;;){Z=w-v,r[m]+1<u?(U=0,S=r[m]):r[m]>=u?(U=D[r[m]-u],S=A[r[m]-u]):(U=96,S=0),h=1<<w-v,d=1<<k,b=d;do{d-=h,n[c+(z>>v)+d]=Z<<24|U<<16|S|0}while(0!==d);for(h=1<<w-1;z&h;)h>>=1;if(0!==h?(z&=h-1,z+=h):z=0,m++,0==--E[w]){if(w===g)break;w=e[a+r[m]]}if(w>p&&(z&f)!==_){for(0===v&&(v=p),c+=b,k=w-v,y=1<<k;k+v<g&&(y-=E[k+v],!(y<=0));)k++,y<<=1;if(x+=1<<k,1===t&&x>852||2===t&&x>592)return 1;_=z&f,n[_]=p<<24|k<<16|c-s|0}}return 0!==z&&(n[c+z]=w-v<<24|64<<16|0),o.bits=p,0};const{Z_FINISH:be,Z_BLOCK:ge,Z_TREES:pe,Z_OK:ke,Z_STREAM_END:ve,Z_NEED_DICT:ye,Z_STREAM_ERROR:xe,Z_DATA_ERROR:ze,Z_MEM_ERROR:Ae,Z_BUF_ERROR:Ee,Z_DEFLATED:Re}=K,Ze=16180,Ue=16190,Se=16191,De=16192,Te=16194,Oe=16199,Ie=16200,Fe=16206,Le=16209,Ne=t=>(t>>>24&255)+(t>>>8&65280)+((65280&t)<<8)+((255&t)<<24);function Be(){this.strm=null,this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new Uint16Array(320),this.work=new Uint16Array(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}const Ce=t=>{if(!t)return 1;const e=t.state;return!e||e.strm!==t||e.mode<Ze||e.mode>16211?1:0},Me=t=>{if(Ce(t))return xe;const e=t.state;return t.total_in=t.total_out=e.total=0,t.msg="",e.wrap&&(t.adler=1&e.wrap),e.mode=Ze,e.last=0,e.havedict=0,e.flags=-1,e.dmax=32768,e.head=null,e.hold=0,e.bits=0,e.lencode=e.lendyn=new Int32Array(852),e.distcode=e.distdyn=new Int32Array(592),e.sane=1,e.back=-1,ke},He=t=>{if(Ce(t))return xe;const e=t.state;return e.wsize=0,e.whave=0,e.wnext=0,Me(t)},je=(t,e)=>{let a;if(Ce(t))return xe;const i=t.state;return e<0?(a=0,e=-e):(a=5+(e>>4),e<48&&(e&=15)),e&&(e<8||e>15)?xe:(null!==i.window&&i.wbits!==e&&(i.window=null),i.wrap=a,i.wbits=e,He(t))},Ke=(t,e)=>{if(!t)return xe;const a=new Be;t.state=a,a.strm=t,a.window=null,a.mode=Ze;const i=je(t,e);return i!==ke&&(t.state=null),i};let Pe,Ye,Ge=!0;const Xe=t=>{if(Ge){Pe=new Int32Array(512),Ye=new Int32Array(32);let e=0;for(;e<144;)t.lens[e++]=8;for(;e<256;)t.lens[e++]=9;for(;e<280;)t.lens[e++]=7;for(;e<288;)t.lens[e++]=8;for(me(1,t.lens,0,288,Pe,0,t.work,{bits:9}),e=0;e<32;)t.lens[e++]=5;me(2,t.lens,0,32,Ye,0,t.work,{bits:5}),Ge=!1}t.lencode=Pe,t.lenbits=9,t.distcode=Ye,t.distbits=5},We=(t,e,a,i)=>{let n;const s=t.state;return null===s.window&&(s.wsize=1<<s.wbits,s.wnext=0,s.whave=0,s.window=new Uint8Array(s.wsize)),i>=s.wsize?(s.window.set(e.subarray(a-s.wsize,a),0),s.wnext=0,s.whave=s.wsize):(n=s.wsize-s.wnext,n>i&&(n=i),s.window.set(e.subarray(a-i,a-i+n),s.wnext),(i-=n)?(s.window.set(e.subarray(a-i,a),0),s.wnext=i,s.whave=s.wsize):(s.wnext+=n,s.wnext===s.wsize&&(s.wnext=0),s.whave<s.wsize&&(s.whave+=n))),0};var qe={inflateReset:He,inflateReset2:je,inflateResetKeep:Me,inflateInit:t=>Ke(t,15),inflateInit2:Ke,inflate:(t,e)=>{let a,i,n,s,r,o,l,h,d,_,f,c,u,w,m,b,g,p,k,v,y,x,z=0;const A=new Uint8Array(4);let E,R;const Z=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]);if(Ce(t)||!t.output||!t.input&&0!==t.avail_in)return xe;a=t.state,a.mode===Se&&(a.mode=De),r=t.next_out,n=t.output,l=t.avail_out,s=t.next_in,i=t.input,o=t.avail_in,h=a.hold,d=a.bits,_=o,f=l,x=ke;t:for(;;)switch(a.mode){case Ze:if(0===a.wrap){a.mode=De;break}for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(2&a.wrap&&35615===h){0===a.wbits&&(a.wbits=15),a.check=0,A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0),h=0,d=0,a.mode=16181;break}if(a.head&&(a.head.done=!1),!(1&a.wrap)||(((255&h)<<8)+(h>>8))%31){t.msg="incorrect header check",a.mode=Le;break}if((15&h)!==Re){t.msg="unknown compression method",a.mode=Le;break}if(h>>>=4,d-=4,y=8+(15&h),0===a.wbits&&(a.wbits=y),y>15||y>a.wbits){t.msg="invalid window size",a.mode=Le;break}a.dmax=1<<a.wbits,a.flags=0,t.adler=a.check=1,a.mode=512&h?16189:Se,h=0,d=0;break;case 16181:for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(a.flags=h,(255&a.flags)!==Re){t.msg="unknown compression method",a.mode=Le;break}if(57344&a.flags){t.msg="unknown header flags set",a.mode=Le;break}a.head&&(a.head.text=h>>8&1),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0,a.mode=16182;case 16182:for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.head&&(a.head.time=h),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,A[2]=h>>>16&255,A[3]=h>>>24&255,a.check=H(a.check,A,4,0)),h=0,d=0,a.mode=16183;case 16183:for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.head&&(a.head.xflags=255&h,a.head.os=h>>8),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0,a.mode=16184;case 16184:if(1024&a.flags){for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.length=h,a.head&&(a.head.extra_len=h),512&a.flags&&4&a.wrap&&(A[0]=255&h,A[1]=h>>>8&255,a.check=H(a.check,A,2,0)),h=0,d=0}else a.head&&(a.head.extra=null);a.mode=16185;case 16185:if(1024&a.flags&&(c=a.length,c>o&&(c=o),c&&(a.head&&(y=a.head.extra_len-a.length,a.head.extra||(a.head.extra=new Uint8Array(a.head.extra_len)),a.head.extra.set(i.subarray(s,s+c),y)),512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,a.length-=c),a.length))break t;a.length=0,a.mode=16186;case 16186:if(2048&a.flags){if(0===o)break t;c=0;do{y=i[s+c++],a.head&&y&&a.length<65536&&(a.head.name+=String.fromCharCode(y))}while(y&&c<o);if(512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,y)break t}else a.head&&(a.head.name=null);a.length=0,a.mode=16187;case 16187:if(4096&a.flags){if(0===o)break t;c=0;do{y=i[s+c++],a.head&&y&&a.length<65536&&(a.head.comment+=String.fromCharCode(y))}while(y&&c<o);if(512&a.flags&&4&a.wrap&&(a.check=H(a.check,i,c,s)),o-=c,s+=c,y)break t}else a.head&&(a.head.comment=null);a.mode=16188;case 16188:if(512&a.flags){for(;d<16;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(4&a.wrap&&h!==(65535&a.check)){t.msg="header crc mismatch",a.mode=Le;break}h=0,d=0}a.head&&(a.head.hcrc=a.flags>>9&1,a.head.done=!0),t.adler=a.check=0,a.mode=Se;break;case 16189:for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}t.adler=a.check=Ne(h),h=0,d=0,a.mode=Ue;case Ue:if(0===a.havedict)return t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,ye;t.adler=a.check=1,a.mode=Se;case Se:if(e===ge||e===pe)break t;case De:if(a.last){h>>>=7&d,d-=7&d,a.mode=Fe;break}for(;d<3;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}switch(a.last=1&h,h>>>=1,d-=1,3&h){case 0:a.mode=16193;break;case 1:if(Xe(a),a.mode=Oe,e===pe){h>>>=2,d-=2;break t}break;case 2:a.mode=16196;break;case 3:t.msg="invalid block type",a.mode=Le}h>>>=2,d-=2;break;case 16193:for(h>>>=7&d,d-=7&d;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if((65535&h)!=(h>>>16^65535)){t.msg="invalid stored block lengths",a.mode=Le;break}if(a.length=65535&h,h=0,d=0,a.mode=Te,e===pe)break t;case Te:a.mode=16195;case 16195:if(c=a.length,c){if(c>o&&(c=o),c>l&&(c=l),0===c)break t;n.set(i.subarray(s,s+c),r),o-=c,s+=c,l-=c,r+=c,a.length-=c;break}a.mode=Se;break;case 16196:for(;d<14;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(a.nlen=257+(31&h),h>>>=5,d-=5,a.ndist=1+(31&h),h>>>=5,d-=5,a.ncode=4+(15&h),h>>>=4,d-=4,a.nlen>286||a.ndist>30){t.msg="too many length or distance symbols",a.mode=Le;break}a.have=0,a.mode=16197;case 16197:for(;a.have<a.ncode;){for(;d<3;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.lens[Z[a.have++]]=7&h,h>>>=3,d-=3}for(;a.have<19;)a.lens[Z[a.have++]]=0;if(a.lencode=a.lendyn,a.lenbits=7,E={bits:a.lenbits},x=me(0,a.lens,0,19,a.lencode,0,a.work,E),a.lenbits=E.bits,x){t.msg="invalid code lengths set",a.mode=Le;break}a.have=0,a.mode=16198;case 16198:for(;a.have<a.nlen+a.ndist;){for(;z=a.lencode[h&(1<<a.lenbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(g<16)h>>>=m,d-=m,a.lens[a.have++]=g;else{if(16===g){for(R=m+2;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(h>>>=m,d-=m,0===a.have){t.msg="invalid bit length repeat",a.mode=Le;break}y=a.lens[a.have-1],c=3+(3&h),h>>>=2,d-=2}else if(17===g){for(R=m+3;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=m,d-=m,y=0,c=3+(7&h),h>>>=3,d-=3}else{for(R=m+7;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=m,d-=m,y=0,c=11+(127&h),h>>>=7,d-=7}if(a.have+c>a.nlen+a.ndist){t.msg="invalid bit length repeat",a.mode=Le;break}for(;c--;)a.lens[a.have++]=y}}if(a.mode===Le)break;if(0===a.lens[256]){t.msg="invalid code -- missing end-of-block",a.mode=Le;break}if(a.lenbits=9,E={bits:a.lenbits},x=me(1,a.lens,0,a.nlen,a.lencode,0,a.work,E),a.lenbits=E.bits,x){t.msg="invalid literal/lengths set",a.mode=Le;break}if(a.distbits=6,a.distcode=a.distdyn,E={bits:a.distbits},x=me(2,a.lens,a.nlen,a.ndist,a.distcode,0,a.work,E),a.distbits=E.bits,x){t.msg="invalid distances set",a.mode=Le;break}if(a.mode=Oe,e===pe)break t;case Oe:a.mode=Ie;case Ie:if(o>=6&&l>=258){t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,de(t,f),r=t.next_out,n=t.output,l=t.avail_out,s=t.next_in,i=t.input,o=t.avail_in,h=a.hold,d=a.bits,a.mode===Se&&(a.back=-1);break}for(a.back=0;z=a.lencode[h&(1<<a.lenbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(b&&0==(240&b)){for(p=m,k=b,v=g;z=a.lencode[v+((h&(1<<p+k)-1)>>p)],m=z>>>24,b=z>>>16&255,g=65535&z,!(p+m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=p,d-=p,a.back+=p}if(h>>>=m,d-=m,a.back+=m,a.length=g,0===b){a.mode=16205;break}if(32&b){a.back=-1,a.mode=Se;break}if(64&b){t.msg="invalid literal/length code",a.mode=Le;break}a.extra=15&b,a.mode=16201;case 16201:if(a.extra){for(R=a.extra;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.length+=h&(1<<a.extra)-1,h>>>=a.extra,d-=a.extra,a.back+=a.extra}a.was=a.length,a.mode=16202;case 16202:for(;z=a.distcode[h&(1<<a.distbits)-1],m=z>>>24,b=z>>>16&255,g=65535&z,!(m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(0==(240&b)){for(p=m,k=b,v=g;z=a.distcode[v+((h&(1<<p+k)-1)>>p)],m=z>>>24,b=z>>>16&255,g=65535&z,!(p+m<=d);){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}h>>>=p,d-=p,a.back+=p}if(h>>>=m,d-=m,a.back+=m,64&b){t.msg="invalid distance code",a.mode=Le;break}a.offset=g,a.extra=15&b,a.mode=16203;case 16203:if(a.extra){for(R=a.extra;d<R;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}a.offset+=h&(1<<a.extra)-1,h>>>=a.extra,d-=a.extra,a.back+=a.extra}if(a.offset>a.dmax){t.msg="invalid distance too far back",a.mode=Le;break}a.mode=16204;case 16204:if(0===l)break t;if(c=f-l,a.offset>c){if(c=a.offset-c,c>a.whave&&a.sane){t.msg="invalid distance too far back",a.mode=Le;break}c>a.wnext?(c-=a.wnext,u=a.wsize-c):u=a.wnext-c,c>a.length&&(c=a.length),w=a.window}else w=n,u=r-a.offset,c=a.length;c>l&&(c=l),l-=c,a.length-=c;do{n[r++]=w[u++]}while(--c);0===a.length&&(a.mode=Ie);break;case 16205:if(0===l)break t;n[r++]=a.length,l--,a.mode=Ie;break;case Fe:if(a.wrap){for(;d<32;){if(0===o)break t;o--,h|=i[s++]<<d,d+=8}if(f-=l,t.total_out+=f,a.total+=f,4&a.wrap&&f&&(t.adler=a.check=a.flags?H(a.check,n,f,r-f):C(a.check,n,f,r-f)),f=l,4&a.wrap&&(a.flags?h:Ne(h))!==a.check){t.msg="incorrect data check",a.mode=Le;break}h=0,d=0}a.mode=16207;case 16207:if(a.wrap&&a.flags){for(;d<32;){if(0===o)break t;o--,h+=i[s++]<<d,d+=8}if(4&a.wrap&&h!==(4294967295&a.total)){t.msg="incorrect length check",a.mode=Le;break}h=0,d=0}a.mode=16208;case 16208:x=ve;break t;case Le:x=ze;break t;case 16210:return Ae;default:return xe}return t.next_out=r,t.avail_out=l,t.next_in=s,t.avail_in=o,a.hold=h,a.bits=d,(a.wsize||f!==t.avail_out&&a.mode<Le&&(a.mode<Fe||e!==be))&&We(t,t.output,t.next_out,f-t.avail_out),_-=t.avail_in,f-=t.avail_out,t.total_in+=_,t.total_out+=f,a.total+=f,4&a.wrap&&f&&(t.adler=a.check=a.flags?H(a.check,n,f,t.next_out-f):C(a.check,n,f,t.next_out-f)),t.data_type=a.bits+(a.last?64:0)+(a.mode===Se?128:0)+(a.mode===Oe||a.mode===Te?256:0),(0===_&&0===f||e===be)&&x===ke&&(x=Ee),x},inflateEnd:t=>{if(Ce(t))return xe;let e=t.state;return e.window&&(e.window=null),t.state=null,ke},inflateGetHeader:(t,e)=>{if(Ce(t))return xe;const a=t.state;return 0==(2&a.wrap)?xe:(a.head=e,e.done=!1,ke)},inflateSetDictionary:(t,e)=>{const a=e.length;let i,n,s;return Ce(t)?xe:(i=t.state,0!==i.wrap&&i.mode!==Ue?xe:i.mode===Ue&&(n=1,n=C(n,e,a,0),n!==i.check)?ze:(s=We(t,e,a,a),s?(i.mode=16210,Ae):(i.havedict=1,ke)))},inflateInfo:"pako inflate (from Nodeca project)"};var Je=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1};const Qe=Object.prototype.toString,{Z_NO_FLUSH:Ve,Z_FINISH:$e,Z_OK:ta,Z_STREAM_END:ea,Z_NEED_DICT:aa,Z_STREAM_ERROR:ia,Z_DATA_ERROR:na,Z_MEM_ERROR:sa}=K;function ra(t){this.options=jt({chunkSize:65536,windowBits:15,to:""},t||{});const e=this.options;e.raw&&e.windowBits>=0&&e.windowBits<16&&(e.windowBits=-e.windowBits,0===e.windowBits&&(e.windowBits=-15)),!(e.windowBits>=0&&e.windowBits<16)||t&&t.windowBits||(e.windowBits+=32),e.windowBits>15&&e.windowBits<48&&0==(15&e.windowBits)&&(e.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new qt,this.strm.avail_out=0;let a=qe.inflateInit2(this.strm,e.windowBits);if(a!==ta)throw new Error(j[a]);if(this.header=new Je,qe.inflateGetHeader(this.strm,this.header),e.dictionary&&("string"==typeof e.dictionary?e.dictionary=Gt(e.dictionary):"[object ArrayBuffer]"===Qe.call(e.dictionary)&&(e.dictionary=new Uint8Array(e.dictionary)),e.raw&&(a=qe.inflateSetDictionary(this.strm,e.dictionary),a!==ta)))throw new Error(j[a])}function oa(t,e){const a=new ra(e);if(a.push(t),a.err)throw a.msg||j[a.err];return a.result}ra.prototype.push=function(t,e){const a=this.strm,i=this.options.chunkSize,n=this.options.dictionary;let s,r,o;if(this.ended)return!1;for(r=e===~~e?e:!0===e?$e:Ve,"[object ArrayBuffer]"===Qe.call(t)?a.input=new Uint8Array(t):a.input=t,a.next_in=0,a.avail_in=a.input.length;;){for(0===a.avail_out&&(a.output=new Uint8Array(i),a.next_out=0,a.avail_out=i),s=qe.inflate(a,r),s===aa&&n&&(s=qe.inflateSetDictionary(a,n),s===ta?s=qe.inflate(a,r):s===na&&(s=aa));a.avail_in>0&&s===ea&&a.state.wrap>0&&0!==t[a.next_in];)qe.inflateReset(a),s=qe.inflate(a,r);switch(s){case ia:case na:case aa:case sa:return this.onEnd(s),this.ended=!0,!1}if(o=a.avail_out,a.next_out&&(0===a.avail_out||s===ea))if("string"===this.options.to){let t=Wt(a.output,a.next_out),e=a.next_out-t,n=Xt(a.output,t);a.next_out=e,a.avail_out=i-e,e&&a.output.set(a.output.subarray(t,t+e),0),this.onData(n)}else this.onData(a.output.length===a.next_out?a.output:a.output.subarray(0,a.next_out));if(s!==ta||0!==o){if(s===ea)return s=qe.inflateEnd(this.strm),this.onEnd(s),this.ended=!0,!0;if(0===a.avail_in)break}}return!0},ra.prototype.onData=function(t){this.chunks.push(t)},ra.prototype.onEnd=function(t){t===ta&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=Kt(this.chunks)),this.chunks=[],this.err=t,this.msg=this.strm.msg};var la={Inflate:ra,inflate:oa,inflateRaw:function(t,e){return(e=e||{}).raw=!0,oa(t,e)},ungzip:oa,constants:K};const{Deflate:ha,deflate:da,deflateRaw:_a,gzip:fa}=le,{Inflate:ca,inflate:ua,inflateRaw:wa,ungzip:ma}=la;var ba=ha,ga=da,pa=_a,ka=fa,va=ca,ya=ua,xa=wa,za=ma,Aa=K,Ea={Deflate:ba,deflate:ga,deflateRaw:pa,gzip:ka,Inflate:va,inflate:ya,inflateRaw:xa,ungzip:za,constants:Aa};t.Deflate=ba,t.Inflate=va,t.constants=Aa,t.default=Ea,t.deflate=ga,t.deflateRaw=pa,t.gzip=ka,t.inflate=ya,t.inflateRaw=xa,t.ungzip=za,Object.defineProperty(t,"__esModule",{value:!0})}));
+
+</script>
+<script type="text/javascript">
+(function(){
+"use strict";
+/* ============================================================================
+   All My YouTube: get your YouTube data, then watch it, in one page.
+   Everything runs inside this browser tab. Nothing is uploaded anywhere.
+   ============================================================================ */
+
+/* Optional: paste your Google OAuth "Web application" client ID between the quotes to switch on
+   "Sign in with Google" for everyone who opens this page (README explains it: free, ~10 minutes).
+   No-edit alternative: open the page, Settings -> "Sign in with Google setup". */
+const GOOGLE_CLIENT_ID = '';
+const YT_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
+
+/* ============================== helpers ============================== */
+const $ = id => document.getElementById(id);
+const fmt = n => (n || 0).toLocaleString('en-US');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const YT = 'https://www.youtube.com/watch?v=';
+const CH = 'https://www.youtube.com/channel/';
+const ID11 = /^[\w-]{11}$/;
+const DAY = 86400000, YEAR = 365.25 * DAY;
+const IS_WIN = /Windows/i.test(navigator.userAgent || '');
+const plural = (n, w, ws) => fmt(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
+const thumbUrl = id => 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg';
+const MON_N = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MON_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+function dShort(ms){ const d = new Date(ms); return MON_N[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function dLong(ms){ const d = new Date(ms); return WD[d.getDay()] + ', ' + MON_L[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function tShort(ms){ const d = new Date(ms); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap; }
+function dayKey(ms){ const d = new Date(ms); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function dayLabel(ms){ const k = dayKey(ms), now = Date.now(); if(k === dayKey(now)) return 'Today'; if(k === dayKey(now - DAY)) return 'Yesterday'; return dLong(ms); }
+function ago(ms){
+  const s = (Date.now() - ms) / 1000;
+  if(s < 60) return 'just now';
+  const units = [[YEAR / 1000, 'year'], [30.44 * 86400, 'month'], [7 * 86400, 'week'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
+  for(const [sec, name] of units){ if(s >= sec){ const n = Math.floor(s / sec); return n + ' ' + name + (n > 1 ? 's' : '') + ' ago'; } }
+  return 'just now';
+}
+function hue(s){ let h = 0; for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
+function avatar(name){ const c = (Array.from((name || '?').trim())[0] || '?').toUpperCase(); return '<span class="av" style="background:hsl(' + hue(name || '') + ',45%,36%)">' + esc(c) + '</span>'; }
+function durStr(s){ if(!s) return ''; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = Math.floor(s % 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function isoDur(p){ const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(p || ''); return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0; }
+function sample(arr, n){ const a = arr.slice(); const out = []; while(a.length && out.length < n){ const j = Math.floor(Math.random() * a.length); out.push(a[j]); a[j] = a[a.length - 1]; a.pop(); } return out; }
+
+let toastT = 0;
+function toast(msg, ms){ const t = $('toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 3400); }
+function busy(msg, pct){ $('busy').classList.remove('hide'); $('busyText').textContent = msg; $('busyBar').style.width = (pct == null ? 12 : Math.max(3, Math.min(100, pct))) + '%'; }
+function unbusy(){ $('busy').classList.add('hide'); }
+
+/* ============================== storage (this device only) ============================== */
+const Store = {
+  db: null, ok: true,
+  async open(){
+    try{
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open('all-my-youtube', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    }catch(e){ this.ok = false; this.db = null; }
+  },
+  get(k){ return new Promise(res => { if(!this.db) return res(undefined); try{ const r = this.db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(undefined); }catch(e){ res(undefined); } }); },
+  set(k, v){ return new Promise(res => { if(!this.db) return res(false); try{ const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); }catch(e){ res(false); } }); },
+  del(k){ return new Promise(res => { if(!this.db) return res(false); try{ const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); }catch(e){ res(false); } }); }
+};
+const freshState = () => ({ v: 1, sources: [], meta: {}, prefs: {} });
+let S = freshState();
+let D = null;
+let saveT = 0;
+function save(){ clearTimeout(saveT); saveT = setTimeout(() => Store.set('state', S), 250); }
+function saveNow(){ clearTimeout(saveT); return Store.set('state', S); }
+
+/* ============================== Google's date formats ============================== */
+const MON = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+const TZ = {UTC:0,GMT:0,UT:0,WET:0,EST:-5,EDT:-4,CST:-6,CDT:-5,MST:-7,MDT:-6,PST:-8,PDT:-7,AKST:-9,AKDT:-8,HST:-10,HDT:-9,AST:-4,ADT:-3,
+  NST:-3.5,NDT:-2.5,BST:1,IST:5.5,CET:1,CEST:2,EET:2,EEST:3,WEST:1,MSK:3,JST:9,KST:9,AEST:10,AEDT:11,ACST:9.5,ACDT:10.5,AWST:8,NZST:12,
+  NZDT:13,SGT:8,HKT:8,PHT:8,WIB:7,ICT:7,SAST:2,WAT:1,CAT:2,EAT:3,PKT:5,BRT:-3,ART:-3};
+/* e.g. "Apr 8, 2014, 4:38:00 PM UTC"; newer exports put a narrow space before AM/PM and use local zones like EST */
+const DATE_RE = /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2}), (\d{4}),? (\d{1,2}):(\d{2})(?::(\d{2}))?[ \u00a0\u202f]?([AP]M)(?:[ \u00a0\u202f]([A-Z]{2,5}(?:[+-]\d{1,2}(?::?\d{2})?)?))?/;
+function googleDateToMs(s){
+  const m = DATE_RE.exec(s || ''); if(!m) return 0;
+  let hh = (+m[4]) % 12; if(m[7] === 'PM') hh += 12;
+  const z = m[8] || 'UTC'; let off = 0;
+  const g = /^(?:GMT|UTC)([+-])(\d{1,2})(?::?(\d{2}))?$/.exec(z);
+  if(g) off = (g[1] === '-' ? -1 : 1) * (+g[2] + (+(g[3] || 0)) / 60);
+  else if(Object.prototype.hasOwnProperty.call(TZ, z)) off = TZ[z];
+  const t = Date.UTC(+m[3], MON[m[1]], +m[2], hh, +m[5], +(m[6] || 0)) - off * 3600000;
+  return isNaN(t) ? 0 : t;
+}
+function msToGoogleDate(ms){
+  if(!ms) return '';
+  const d = new Date(ms);
+  let h = d.getUTCHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  const p = n => String(n).padStart(2, '0');
+  return MON_N[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear() + ', ' + h + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' ' + ap + ' UTC';
+}
+function msOf(s){
+  if(!s) return 0;
+  let t = String(s).trim().replace(/ ?UTC$/, 'Z').replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T');
+  if(/T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(t)) t += 'Z';
+  const v = Date.parse(t);
+  return isNaN(v) ? 0 : v;
+}
+const isoOf = ms => ms ? new Date(ms).toISOString() : '';
+function unent(s){
+  if(s.indexOf('&') < 0) return s;
+  return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (m, c) => {
+    const k = c.toLowerCase();
+    if(k === 'amp') return '&'; if(k === 'lt') return '<'; if(k === 'gt') return '>';
+    if(k === 'quot') return '"'; if(k === 'apos') return "'"; if(k === 'nbsp') return '\u00a0';
+    const n = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10);
+    try{ return String.fromCodePoint(n); }catch(e){ return m; }
+  });
+}
+
+/* ============================== reading Google's .zip ============================== */
+async function unzip(buf, onProg){
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let eocd = -1;
+  for(let i = buf.length - 22; i >= Math.max(0, buf.length - 65558); i--){
+    if(buf[i] === 0x50 && buf[i+1] === 0x4b && buf[i+2] === 0x05 && buf[i+3] === 0x06){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('not a zip');
+  let count = dv.getUint16(eocd + 10, true), cdOff = dv.getUint32(eocd + 16, true);
+  if(count === 0xffff || cdOff === 0xffffffff){
+    const locOff = dv.getUint32(eocd + 32, true);
+    for(let i = 0; i < 4; i++){
+      if(locOff + i * 20 + 56 <= buf.length && dv.getUint32(locOff + i * 20, true) === 0x07064b50){
+        const z = dv.getUint32(locOff + i * 20 + 8, true);
+        if(z + 56 <= buf.length){ count = Number(dv.getBigUint64(z + 32, true)); cdOff = Number(dv.getBigUint64(z + 48, true)); }
+        break;
+      }
+    }
+  }
+  const idx = []; let p = cdOff;
+  for(let i = 0; i < count; i++){
+    if(p + 46 > buf.length || dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), compSize = dv.getUint32(p + 20, true),
+      nameLen = dv.getUint16(p + 28, true), extraLen = dv.getUint16(p + 30, true),
+      commentLen = dv.getUint16(p + 32, true), localOff = dv.getUint32(p + 42, true);
+    let nm = ''; try{ nm = new TextDecoder('utf-8').decode(buf.subarray(p + 46, p + 46 + nameLen)); }catch(e){}
+    idx.push({ name: nm, method, compSize, localOff, isDir: /\/$/.test(nm) });
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  const want = idx.filter(f => !f.isDir && (
+      /watch-history\.(json|html)$/i.test(f.name) ||
+      /\/history\/.*\.(csv|json|html)$/i.test(f.name) ||
+      /\/playlists?\/.*\.(csv|json)$/i.test(f.name) ||
+      /\/subscriptions\/.*\.csv$/i.test(f.name) ||
+      /liked.*\.(csv|json)$/i.test(f.name) ||
+      /myactivity.*\.(csv|json|html)$/i.test(f.name)));
+  const toRead = want.length ? want : idx.filter(f => !f.isDir && /\.(csv|json|html)$/i.test(f.name) && /(history|playlist|liked|watch)/i.test(f.name));
+  const out = [], dec = new TextDecoder('utf-8');
+  for(const f of toRead){
+    onProg && onProg(f.name);
+    try{
+      const text = dec.decode(extract(buf, dv, f));
+      if(/watch-history\.json$/i.test(f.name) || /\/history\/.*\.json$/i.test(f.name)){
+        for(const t of splitJsonArray(text)) out.push({ name: f.name, type: 'json', text: t });
+      } else out.push({ name: f.name, text });
+    }catch(e){}
+    await sleep(0);
+  }
+  return out;
+}
+function extract(buf, dv, f){
+  const p = f.localOff;
+  if(dv.getUint32(p, true) !== 0x04034b50) throw new Error('bad zip');
+  const nameLen = dv.getUint16(p + 26, true), extraLen = dv.getUint16(p + 28, true);
+  const start = p + 30 + nameLen + extraLen, raw = buf.subarray(start, start + f.compSize);
+  if(f.method === 0) return raw;
+  if(f.method === 8) return pako.inflateRaw(raw);
+  throw new Error('unsupported compression');
+}
+function splitJsonArray(text){
+  const recs = []; let depth = 0, inStr = false, esc2 = false, start = -1;
+  for(let i = 0; i < text.length; i++){
+    const c = text.charCodeAt(i);
+    if(inStr){ if(esc2) esc2 = false; else if(c === 92) esc2 = true; else if(c === 34) inStr = false; continue; }
+    if(c === 34){ inStr = true; continue; }
+    if(c === 123){ if(depth === 0) start = i; depth++; }
+    else if(c === 125){ depth--; if(depth === 0 && start >= 0){ recs.push(text.slice(start, i + 1)); start = -1; } }
+  }
+  return recs;
+}
+
+/* ============================== a "pack" = what one file contained ============================== */
+function newPack(name, kind){
+  return { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, kind, added: Date.now(),
+    vids: {}, watch: [], likes: [], lists: {}, listed: [], subs: [], searches: [], stats: { ads: 0, removed: 0 } };
+}
+function pm(p, id, info){
+  if(!info) return;
+  let m = p.vids[id]; if(!m) m = p.vids[id] = {};
+  if(info.title && !m.t) m.t = info.title;
+  if(info.ch && !m.c){ m.c = info.ch; if(info.chUrl) m.cu = info.chUrl; }
+  if(info.music) m.m = 1;
+  if(info.when && !m.wd) m.wd = info.when;
+  if(info.dur && !m.d) m.d = info.dur;
+  if(info.un) m.u = 1;
+}
+const P = {
+  watch(p, id, info){ if(!ID11.test(id)) return; p.watch.push([id, (info && info.ms) || 0]); pm(p, id, info); },
+  like(p, id, info){ if(!ID11.test(id)) return; p.likes.push([id, (info && info.ms) || 0]); pm(p, id, info); },
+  list(p, name, id, info){ if(!ID11.test(id)) return; (p.lists[name] || (p.lists[name] = [])).push([id, (info && info.ms) || 0]); pm(p, id, info); },
+  listed(p, id){ if(ID11.test(id)) p.listed.push(id); }
+};
+function packSize(p){ let n = p.watch.length + p.likes.length + p.listed.length + p.subs.length + p.searches.length; for(const k in p.lists) n += p.lists[k].length; return n; }
+
+/* ============================== parsers ============================== */
+const VID_RE = /(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/;
+const LIKED_NAME = /^(liked[ _-]?(videos|music)?|likes)$/i;
+function playlistName(fileName){
+  const b = ((fileName || '').split('/').pop() || '').replace(/\.(csv|json)$/i, '').replace(/-videos$/i, '').trim();
+  return b || 'Playlist';
+}
+function parseInto(p, name, text, type){
+  const nm = name.toLowerCase();
+  if(type === 'json' || nm.endsWith('.json')) parseJson(text, p, name);
+  else if(nm.endsWith('.csv')) parseCsv(text, name, p);
+  else if(nm.endsWith('.html') || nm.endsWith('.htm')) parseHtml(text, p, name);
+  else if(nm.endsWith('.txt')) parseTxt(text, p);
+}
+function parseJson(text, p, fileName){
+  const t = text.replace(/^\uFEFF/, '');
+  let arr;
+  try{ arr = JSON.parse(t); if(arr && !Array.isArray(arr)) arr = [arr]; }
+  catch(e){ arr = []; for(const line of t.split('\n')){ try{ const o = JSON.parse(line); if(o && typeof o === 'object') arr.push(o); }catch(_){} } }
+  if(!Array.isArray(arr)) return;
+  const base = playlistName(fileName);
+  for(const r of arr){
+    if(!r || typeof r !== 'object') continue;
+    const rawTitle = (r.title || '') + '';
+    if(/that was an ad/i.test(rawTitle) || (Array.isArray(r.details) && r.details.some(d => d && /From Google Ads/i.test(d.name || '')))){ p.stats.ads++; continue; }
+    if(r.contentDetails || (r.snippet && r.snippet.resourceId)){          /* older playlist / likes.json style */
+      const id = (r.contentDetails && r.contentDetails.videoId) || (r.snippet && r.snippet.resourceId && r.snippet.resourceId.videoId) || '';
+      if(!id) continue;
+      const sn = r.snippet || {};
+      const isLiked = LIKED_NAME.test(base) || /like/i.test(base) || /^LL/.test(sn.playlistId || '');
+      const st = (sn.title || '') + '';
+      const info = { title: /^(Deleted|Private) video$/i.test(st) ? '' : st, ms: msOf(sn.publishedAt) };
+      if(isLiked) P.like(p, id, info); else P.list(p, base, id, info);
+      continue;
+    }
+    if(/^\s*Searched for\s/i.test(rawTitle)){ const q = rawTitle.replace(/^\s*Searched for\s+/i, '').trim(); if(q) p.searches.push([q, msOf(r.time)]); continue; }
+    let id = r.videoId || '';
+    if(!id && r.titleUrl){ const m = VID_RE.exec(r.titleUrl); if(m) id = m[1]; }
+    if(!id){ if(/has been removed/i.test(rawTitle)) p.stats.removed++; continue; }
+    const vb = /^\s*(Liked|Saved)\b/i.exec(rawTitle);
+    let title = rawTitle.replace(/^\s*(?:Watched|Liked|Saved|Viewed)\s+/i, '').trim();
+    if(/^https?:\/\//.test(title)) title = '';
+    const sub = (Array.isArray(r.subtitles) && r.subtitles[0]) || {};
+    const info = { title, ch: (sub.name || '') + '', chUrl: (sub.url || '') + '', ms: msOf(r.time),
+      music: /music/i.test(r.header || '') || /music\.youtube\.com/.test(r.titleUrl || '') };
+    if(!vb) P.watch(p, id, info);
+    else if(/^liked$/i.test(vb[1])) P.like(p, id, info);
+    else P.list(p, 'Saved videos', id, info);
+  }
+}
+function csvSplit(line){
+  const out = []; let cur = '', q = false;
+  for(let i = 0; i < line.length; i++){
+    const c = line[i];
+    if(q){ if(c === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if(c === '"') q = true; else if(c === ','){ out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur); return out.map(s => s.trim());
+}
+const TIME_RE = /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}| ?UTC)?/;
+function parseCsv(text, name, p){
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  if(/\/subscriptions\//i.test(name) || /(^|\/)subscriptions\.csv$/i.test(name)){
+    for(let i = 1; i < lines.length; i++){ const c = csvSplit(lines[i]); if(c.length >= 3 && /^UC[\w-]{10,}$/.test(c[0])) p.subs.push([c[0], c[2], c[1]]); }
+    return;
+  }
+  if(/(^|\/)playlists\.csv$/i.test(name)) return;          /* just playlist settings, no videos */
+  const base = playlistName(name);
+  const isHist = /\/history\//i.test(name) || /history/i.test(base);
+  const isLiked = !isHist && LIKED_NAME.test(base);
+  const isList = !isHist && !isLiked && (/\/playlists?\//i.test(name) || /playlist/i.test(name));
+  let start = 0;
+  for(let i = 0; i < Math.min(lines.length, 15); i++){ if(/video\s*id/i.test(lines[i])){ start = i + 1; break; } }
+  for(let i = start; i < lines.length; i++){
+    const line = lines[i].trim(); if(!line) continue;
+    let id = '';
+    const m = VID_RE.exec(line);
+    if(m) id = m[1];
+    else{ const first = line.split(',')[0].replace(/"/g, '').trim(); if(ID11.test(first)) id = first; }
+    if(!id) continue;
+    const tm = TIME_RE.exec(line), ms = tm ? msOf(tm[0]) : 0;
+    if(isHist) P.watch(p, id, { ms });
+    else if(isLiked) P.like(p, id, { ms });
+    else if(isList) P.list(p, base, id, { ms });
+    else P.listed(p, id);
+  }
+}
+const VLINK_RE = /href="([^"]*(?:[?&]v=|youtu\.be\/|\/shorts\/)([\w-]{11})[^"]*)"[^>]*>([^<]*)<\/a>/g;
+const CHLINK_RE = /<a href="(https?:\/\/(?:www\.|m\.|music\.)?youtube\.com\/(?:channel\/|@|c\/|user\/)[^"]*)"[^>]*>([^<]*)<\/a>/;
+const SEARCH_RE = /Searched for(?:&nbsp;|\s)*<a href="[^"]*"[^>]*>([^<]*)<\/a>/g;
+function parseHtml(text, p, name){
+  if(/search-history/i.test(name)){ parseSearchHtml(text, p); return; }
+  const vids = []; let m;
+  VLINK_RE.lastIndex = 0;
+  while((m = VLINK_RE.exec(text))) vids.push({ url: m[1], id: m[2], title: m[3], start: m.index, end: VLINK_RE.lastIndex });
+  const rm = text.match(/a video that has been removed/gi); if(rm) p.stats.removed += rm.length;
+  for(let i = 0; i < vids.length; i++){
+    const v = vids[i];
+    let segEnd = i + 1 < vids.length ? vids[i + 1].start : text.length;      /* this entry = up to the next one */
+    const oc = text.indexOf('outer-cell', v.end);
+    if(oc !== -1 && oc < segEnd) segEnd = oc;
+    const seg = text.slice(v.end, segEnd);
+    let title = unent(v.title).trim();
+    if(/that was an ad/i.test(title) || seg.indexOf('From Google Ads') !== -1){ p.stats.ads++; continue; }
+    if(/^https?:\/\//.test(title)) title = '';
+    const pre = text.slice(Math.max(0, v.start - 40), v.start);
+    const vb = /(Liked|Saved)(?:&nbsp;|\s)*<a\s+$/i.exec(pre);
+    const c = CHLINK_RE.exec(seg), d = DATE_RE.exec(seg);
+    const when = d ? d[0].trim() : '';
+    const info = { title, ch: c ? unent(c[2]).trim() : '', chUrl: c ? c[1] : '', when, ms: when ? googleDateToMs(when) : 0, music: /music\.youtube\.com/.test(v.url) };
+    if(!vb) P.watch(p, v.id, info);
+    else if(/^liked$/i.test(vb[1])) P.like(p, v.id, info);
+    else P.list(p, 'Saved videos', v.id, info);
+  }
+  if(text.indexOf('Searched for') !== -1) parseSearchHtml(text, p);     /* "My Activity" files mix both */
+}
+function parseSearchHtml(text, p){
+  let m; SEARCH_RE.lastIndex = 0;
+  while((m = SEARCH_RE.exec(text))){
+    const q = unent(m[1]).trim(); if(!q) continue;
+    const d = DATE_RE.exec(text.slice(SEARCH_RE.lastIndex, SEARCH_RE.lastIndex + 300));
+    p.searches.push([q, d ? googleDateToMs(d[0]) : 0]);
+  }
+}
+const ANYVID_G = /(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/g;
+function parseTxt(text, p){
+  let m; ANYVID_G.lastIndex = 0;
+  while((m = ANYVID_G.exec(text))) P.listed(p, m[1]);
+  for(const line of text.split(/\r?\n/)){ const t = line.trim(); if(ID11.test(t)) P.listed(p, t); }
+}
+
+/* ============================== importing files ============================== */
+const TEXT_EXT = /\.(json|csv|html?|txt)$/i;
+let importing = false;
+function dropErr(html){ document.querySelectorAll('.droperr').forEach(el => { el.innerHTML = html; el.classList.toggle('hide', !html); }); }
+async function importFiles(list){
+  if(importing || !list.length) return;
+  importing = true; dropErr('');
+  const added = [];
+  try{
+    for(let k = 0; k < list.length; k++){
+      const file = list[k], name = file.name || 'file';
+      const part = list.length > 1 ? ' (' + (k + 1) + ' of ' + list.length + ')' : '';
+      busy('Reading ' + name + part + '…', 8); await sleep(30);
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const isZip = buf.length > 3 && buf[0] === 0x50 && buf[1] === 0x4b && (buf[2] === 3 || buf[2] === 5 || buf[2] === 7);
+      let p;
+      if(isZip || /\.zip$/i.test(name)){
+        let files;
+        try{ files = await unzip(buf, nm => busy('Looking inside ' + nm.split('/').pop() + part + '…', 45)); }
+        catch(e){ unbusy(); return dropErr('<b>“' + esc(name) + '” looks damaged or only partly downloaded.</b><br>Go back to Google\'s page, tap <b>Download</b> again, let it finish, then drop the new file here.'); }
+        p = newPack(name, 'takeout');
+        for(const f of files) parseInto(p, f.name, f.text, f.type);
+      } else if(TEXT_EXT.test(name)){
+        p = newPack(name, /\.txt$/i.test(name) ? 'list' : 'file');
+        parseInto(p, name, new TextDecoder('utf-8').decode(buf));
+      } else {
+        unbusy();
+        return dropErr('<b>That file type isn\'t recognized</b> (“' + esc(name) + '”).<br>Use the file Google emailed you. It ends in <b>.zip</b> (for example <b>takeout-2026…-001.zip</b>). Not a photo or a screenshot.');
+      }
+      if(!packSize(p)){
+        unbusy();
+        return dropErr('<b>No YouTube videos were found in “' + esc(name) + '”.</b><br>Make sure it\'s the file from Google\'s most recent email (the one you got after tapping “Create export”), and that you didn\'t unzip or rename it.');
+      }
+      added.push(p);
+    }
+    busy('Building your dashboard…', 88); await sleep(20);
+    for(const p of added){ S.sources = S.sources.filter(s => !(s.name === p.name && s.kind === p.kind)); S.sources.push(p); }
+    rebuild(); await saveNow();
+    unbusy(); closeAllModals();
+    const ids = new Set(); let w = 0, l = 0, sv = 0, ads = 0, rem = 0;
+    for(const p of added){
+      const ws = new Set(p.watch.map(x => x[0])); w += ws.size; l += new Set(p.likes.map(x => x[0])).size;
+      for(const k in p.lists) sv += p.lists[k].length;
+      p.watch.forEach(x => ids.add(x[0])); p.likes.forEach(x => ids.add(x[0])); p.listed.forEach(x => ids.add(x)); for(const k in p.lists) p.lists[k].forEach(x => ids.add(x[0]));
+      ads += p.stats.ads; rem += p.stats.removed;
+    }
+    const bits = []; if(w) bits.push(fmt(w) + ' watched'); if(l) bits.push(fmt(l) + ' liked'); if(sv) bits.push(fmt(sv) + ' saved');
+    toast('✅ Added ' + plural(ids.size, 'video') + (bits.length ? ' (' + bits.join(' · ') + ')' : '') + '.' +
+      (ads || rem ? '<br><small>Left out ' + [ads ? plural(ads, 'ad') : '', rem ? plural(rem, 'removed video') : ''].filter(Boolean).join(' and ') + '.</small>' : ''), 6000);
+    if(location.hash === '#home' || location.hash === '') route(); else go('#home');
+  }catch(err){
+    console.error(err); unbusy();
+    dropErr('<b>Something went wrong reading that file.</b><br>Try again with the <b>.zip</b> exactly as Google sent it. If it keeps happening, take a screenshot of this message.');
+  }finally{ importing = false; }
+}
+
+/* ============================== merge everything into one view ============================== */
+function rebuild(){
+  const vids = new Map();
+  const V = id => { let v = vids.get(id); if(!v){ v = { id, title: '', ch: '', chUrl: '', music: false, views: 0, lastT: 0, firstT: 0, watched: false,
+    liked: false, likedT: 0, lists: null, listT: 0, listed: false, wd: '', dur: 0, un: false }; vids.set(id, v); } return v; };
+  const seen = new Set(), events = [], lists = new Map(), subs = new Map(), searches = [], likeOrder = [];
+  const stats = { ads: 0, removed: 0 };
+  let undated = 0;
+  const order = S.sources.slice().sort((a, b) => (a.kind === 'google') - (b.kind === 'google'));   /* Google's file wins on titles */
+  for(const s of order){
+    stats.ads += (s.stats && s.stats.ads) || 0; stats.removed += (s.stats && s.stats.removed) || 0;
+    for(const [id, ms] of s.watch){
+      const key = id + '|' + ms; if(seen.has(key)) continue; seen.add(key);
+      const v = V(id); v.watched = true; v.views++;
+      if(ms){ events.push({ id, t: ms }); if(ms > v.lastT) v.lastT = ms; if(!v.firstT || ms < v.firstT) v.firstT = ms; } else undated++;
+    }
+    for(const [id, ms] of s.likes){ const v = V(id); if(!v.liked){ v.liked = true; likeOrder.push(id); } if(ms > v.likedT) v.likedT = ms; }
+    for(const name in s.lists){
+      let L = lists.get(name); if(!L){ L = new Map(); lists.set(name, L); }
+      for(const [id, ms] of s.lists[name]){ const v = V(id); (v.lists || (v.lists = new Set())).add(name); if(ms && !v.listT) v.listT = ms; if(!L.has(id) || (ms && !L.get(id))) L.set(id, ms); }
+    }
+    for(const id of s.listed) V(id).listed = true;
+    for(const [cid, title, url] of s.subs) if(!subs.has(cid)) subs.set(cid, { cid, title: title || 'Channel', url: url || (CH + cid) });
+    for(const [q, ms] of s.searches) searches.push({ q, t: ms });
+    for(const id in s.vids){
+      const m = s.vids[id], v = V(id);
+      if(m.t && !v.title) v.title = m.t;
+      if(m.c && !v.ch){ v.ch = m.c; v.chUrl = m.cu || ''; }
+      if(m.m) v.music = true; if(m.wd && !v.wd) v.wd = m.wd; if(m.d && !v.dur) v.dur = m.d; if(m.u) v.un = true;
+    }
+  }
+  for(const id in S.meta){
+    const v = vids.get(id); if(!v) continue; const m = S.meta[id];
+    if(m.un){ if(!v.title) v.un = true; continue; }
+    if(m.t && !v.title) v.title = m.t; if(m.c && !v.ch){ v.ch = m.c; v.chUrl = m.cu || ''; } if(m.d && !v.dur) v.dur = m.d;
+  }
+  for(const v of vids.values()) if(v.title) v.un = false;
+  events.sort((a, b) => b.t - a.t);
+  searches.sort((a, b) => b.t - a.t);
+  const all = [...vids.values()];
+  const liked = all.filter(v => v.liked).sort((a, b) => b.likedT - a.likedT);
+  D = { vids, all, events, undated, liked, likeOrder, searches, stats,
+    lists: [...lists.entries()].map(([name, L]) => ({ name, items: [...L.entries()].map(([id, t]) => ({ id, t })) })),
+    subs: [...subs.values()].sort((a, b) => a.title.localeCompare(b.title)),
+    watched: all.filter(v => v.watched).length, listedOnly: all.filter(v => v.listed && !v.watched).length,
+    titled: all.filter(v => v.title).length, untitled: all.filter(v => !v.title && !v.un).length, _ch: null, _st: null };
+}
+function channels(){
+  if(D._ch) return D._ch;
+  const m = new Map();
+  const get = v => { let c = m.get(v.ch); if(!c){ c = { name: v.ch, url: v.chUrl, plays: 0, vids: new Set(), lastT: 0 }; m.set(v.ch, c); } return c; };
+  for(const e of D.events){ const v = D.vids.get(e.id); if(!v.ch) continue; const c = get(v); c.plays++; c.vids.add(v.id); if(e.t > c.lastT) c.lastT = e.t; }
+  for(const v of D.all){ if(v.ch) get(v).vids.add(v.id); }
+  return D._ch = [...m.values()].sort((a, b) => b.plays - a.plays || b.vids.size - a.vids.size || a.name.localeCompare(b.name));
+}
+function stats(){
+  if(D._st) return D._st;
+  const st = { years: new Map(), hours: new Array(24).fill(0), wd: new Array(7).fill(0), days: new Map() };
+  for(const e of D.events){
+    const d = new Date(e.t), y = d.getFullYear();
+    st.years.set(y, (st.years.get(y) || 0) + 1); st.hours[d.getHours()]++; st.wd[d.getDay()]++;
+    const k = y * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); st.days.set(k, (st.days.get(k) || 0) + 1);
+  }
+  let bk = 0, bn = 0; for(const [k, n] of st.days) if(n > bn){ bn = n; bk = k; }
+  st.busiest = bk ? { k: bk, n: bn } : null;
+  const nums = [...st.days.keys()].map(k => Math.round(Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100) / DAY)).sort((a, b) => a - b);
+  let best = 0, run = 0, prev = null, end = 0;
+  for(const n of nums){ run = (prev !== null && n === prev + 1) ? run + 1 : 1; if(run > best){ best = run; end = n; } prev = n; }
+  st.streak = best; st.streakEnd = end * DAY + 12 * 3600000;
+  st.first = D.events.length ? D.events[D.events.length - 1] : null;
+  st.rewatched = D.all.filter(v => v.views > 1).sort((a, b) => b.views - a.views).slice(0, 10);
+  const sq = new Map(); for(const s of D.searches){ const k = s.q.toLowerCase(); sq.set(k, (sq.get(k) || 0) + 1); }
+  st.topSearches = [...sq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+  return D._st = st;
+}
+
+/* ============================== little building blocks ============================== */
+let LISTS = {}, LSEQ = 0, IOS = [];
+const reg = ids => { const k = 'L' + (++LSEQ); LISTS[k] = ids; return k; };
+function titleOf(v){ return v.title || (v.un ? 'Video no longer on YouTube' : 'youtu.be/' + v.id); }
+function thumbHtml(v, badge, lbadge){
+  return '<div class="th"><img loading="lazy" decoding="async" alt="" src="' + thumbUrl(v.id) + '" onerror="this.remove()">' +
+    (badge ? '<span class="badge">' + esc(badge) + '</span>' : '') + (lbadge ? '<span class="badge l">' + esc(lbadge) + '</span>' : '') + '</div>';
+}
+function card(v, sub, L, i, lbadge){
+  return '<a class="vc" href="' + YT + v.id + '" data-act="play" data-l="' + L + '" data-i="' + i + '">' + thumbHtml(v, durStr(v.dur), lbadge) +
+    '<div class="vt' + (v.title ? '' : ' nt') + '">' + esc(titleOf(v)) + '</div><div class="vm">' + esc(sub == null ? v.ch : sub) + '</div></a>';
+}
+function tagsHtml(v){
+  return (v.watched ? '<span class="tg w">WATCHED' + (v.views > 1 ? ' ×' + v.views : '') + '</span>' : '') +
+    (v.liked ? '<span class="tg l">LIKED</span>' : '') + (v.lists ? '<span class="tg s">SAVED</span>' : '');
+}
+function row(v, sub, L, i, tags){
+  return '<a class="vr" href="' + YT + v.id + '" data-act="play" data-l="' + L + '" data-i="' + i + '">' + thumbHtml(v, durStr(v.dur)) +
+    '<div class="tx"><div class="vt' + (v.title ? '' : ' nt') + '">' + esc(titleOf(v)) + '</div><div class="vm">' + (tags || '') + esc(sub || '') + '</div></div></a>';
+}
+function shelf(title, vs, subFn, more, lbadgeFn){
+  if(!vs.length) return '';
+  const L = reg(vs.map(v => v.id));
+  return '<section class="shelf"><div class="shead"><h2>' + title + '</h2>' + (more || '') + '</div><div class="srow">' +
+    vs.map((v, i) => card(v, subFn ? subFn(v) : v.ch, L, i, lbadgeFn ? lbadgeFn(v) : '')).join('') + '</div></section>';
+}
+function playBtns(L, n){
+  if(!n) return '';
+  return '<div class="btnrow"><button class="btn primary" type="button" data-act="playall" data-l="' + L + '">▶ Play all</button>' +
+    (S.prefs.mpv ? '<button class="btn" type="button" data-act="mpvall" data-l="' + L + '">🎬 Play all in mpv</button>' : '') + '</div>';
+}
+function mountList(el, n, renderRange, step){
+  step = step || 40; let i = 0;
+  const sen = document.createElement('div'); sen.className = 'sentinel'; el.after(sen);
+  const more = () => { if(i >= n) return; const end = Math.min(n, i + step); el.insertAdjacentHTML('beforeend', renderRange(i, end)); i = end; };
+  const pump = () => {
+    if(!sen.isConnected) return;
+    more();
+    if(i >= n){ if(io) io.disconnect(); sen.remove(); return; }
+    if(sen.getBoundingClientRect().top < innerHeight + 1500) requestAnimationFrame(pump);
+  };
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)) pump(); }, { rootMargin: '1500px 0px' }) : null;
+  if(io){ IOS.push(io); io.observe(sen); }
+  pump();
+}
+function bars(items, cls){
+  const max = Math.max(1, ...items.map(x => x.n));
+  const top = Math.max(...items.map(x => x.n));
+  return '<div class="bars ' + (cls || '') + '">' + items.map(x => '<div class="bar' + (x.n === top && top > 0 ? ' top' : '') + '" title="' + esc(x.title || (x.label + ': ' + fmt(x.n))) +
+    '"><i style="height:' + (x.n / max * 100).toFixed(1) + '%"></i><span>' + esc(x.label) + '</span></div>').join('') + '</div>';
+}
+const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+
+/* ============================== views ============================== */
+function viewHome(){
+  const h = [], now = Date.now(), ev = D.events, st = stats();
+  const hr = new Date().getHours();
+  h.push('<div class="hello"><h1>' + (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + ' 👋</h1><p>' + summaryLine() + '</p></div>');
+  const chips = [];
+  if(D.watched) chips.push('<a class="chip" href="#history">🕘 ' + fmt(D.watched) + ' <small>watched</small></a>');
+  if(D.listedOnly) chips.push('<a class="chip" href="#history">🔗 ' + fmt(D.listedOnly) + ' <small>in your list</small></a>');
+  if(D.liked.length) chips.push('<a class="chip" href="#liked">👍 ' + fmt(D.liked.length) + ' <small>liked</small></a>');
+  const nch = channels().length; if(nch) chips.push('<a class="chip" href="#channels">📺 ' + fmt(nch) + ' <small>channels</small></a>');
+  if(D.lists.length) chips.push('<a class="chip" href="#library">📚 ' + fmt(D.lists.length) + ' <small>playlists</small></a>');
+  if(st.days.size) chips.push('<a class="chip" href="#stats">📅 ' + fmt(st.days.size) + ' <small>days</small></a>');
+  chips.push('<button class="chip" type="button" data-act="copyall">📋 Copy all links</button>');
+  h.push('<div class="chips">' + chips.join('') + '</div>');
+  h.push(banners());
+
+  const otd = onThisDay();
+  if(otd.items.length) h.push(shelf(otd.title, otd.items.map(x => x.v), null, '', v => { const x = otd.items.find(o => o.v === v); return x ? x.yrs + (x.yrs === 1 ? ' year ago' : ' years ago') : ''; }));
+  const re = rediscover(14);
+  if(re.length) h.push(shelf('Rediscover<small>Videos you haven\'t seen in a long time</small>', re, v => (v.ch ? v.ch + ' · ' : '') + (v.lastT ? ago(v.lastT) : 'from your list'),
+    '<button class="more" type="button" data-act="shuffle">🔀 Shuffle</button>'));
+  if(ev.length) h.push(shelf('Recently watched', recent(14), v => (v.ch ? v.ch + ' · ' : '') + ago(v.lastT), '<a class="more" href="#history">See all</a>'));
+  const rw = D.all.filter(v => v.views > 1).sort((a, b) => b.views - a.views).slice(0, 14);
+  if(rw.length) h.push(shelf('On repeat<small>The videos you came back to most</small>', rw, v => (v.ch ? v.ch + ' · ' : '') + 'watched ' + v.views + ' times', '<a class="more" href="#stats">Stats</a>'));
+  const fl = ev.length ? sample(D.liked.filter(v => v.lastT && v.lastT < now - 2 * YEAR), 14) : [];
+  if(fl.length) h.push(shelf('Liked, then forgotten<small>Not watched in over 2 years</small>', fl, v => (v.ch ? v.ch + ' · ' : '') + 'last seen ' + ago(v.lastT)));
+  if(D.liked.length) h.push(shelf('Recently liked', D.liked.slice(0, 14), v => v.ch || '', '<a class="more" href="#liked">See all</a>'));
+  const top = channels().slice(0, 14);
+  if(top.length){
+    h.push('<section class="shelf"><div class="shead"><h2>Your channels</h2><a class="more" href="#channels">See all</a></div><div class="cstrip">' +
+      top.map(c => '<a class="cchip" href="#channel/' + encodeURIComponent(c.name) + '">' + avatar(c.name) + '<span>' + esc(c.name) + '</span><small>' +
+        (c.plays ? fmt(c.plays) + ' plays' : plural(c.vids.size, 'video')) + '</small></a>').join('') + '</div></section>');
+  }
+  $('view').innerHTML = h.join('');
+}
+function summaryLine(){
+  const ev = D.events;
+  if(ev.length){
+    const first = ev[ev.length - 1].t;
+    return 'Since ' + MON_L[new Date(first).getMonth()] + ' ' + new Date(first).getFullYear() + ' you\'ve watched <b>' + fmt(D.watched) + '</b> different videos' +
+      (D.liked.length ? ' and liked <b>' + fmt(D.liked.length) + '</b>' : '') + '. Tap any video to play it.';
+  }
+  if(D.listedOnly) return 'Your list has <b>' + fmt(D.all.length) + '</b> videos. Tap any of them to play it.';
+  if(D.liked.length) return 'You\'ve liked <b>' + fmt(D.liked.length) + '</b> videos' + (D.lists.length ? ' and have <b>' + D.lists.length + '</b> playlists' : '') + '. Tap any video to play it.';
+  return 'Tap any video to play it.';
+}
+function banners(){
+  const b = [];
+  if(!D.events.length && !D.watched && !D.listedOnly){
+    b.push('<button class="banner red" type="button" data-act="addhistory"><span class="bi">🕘</span><div><b>Add your full watch history</b><span>Google gives it out as a file. It takes 2 taps to ask for it.</span></div><span class="go">›</span></button>');
+  }
+  if(D.untitled > 0){
+    if(clientId()) b.push('<button class="banner" type="button" data-act="filltitles"><span class="bi">✨</span><div><b>Fill in titles and pictures for ' + fmt(D.untitled) + ' videos</b><span>Sign in with Google and they\'ll appear in a minute or two.</span></div><span class="go">›</span></button>');
+    else b.push('<div class="note">🔗 <b>' + fmt(D.untitled) + '</b> videos are just links without titles. Adding Google\'s file (with your full history) fills them in.</div>');
+  }
+  if(IS_WIN && !S.prefs.mpv && !S.prefs.hideKit){
+    b.push('<button class="banner green" type="button" data-act="getkit"><span class="bi">🎬</span><div><b>Watch on your PC with your own player</b><span>One file, one double-click. No ads, and you can save videos and audio too.</span></div><span class="go">›</span></button>');
+  }
+  if(!Store.ok) b.push('<div class="note">This preview can\'t save between visits. Open the page from its real web link and everything is remembered on your device.</div>');
+  return b.join('');
+}
+function onThisDay(){
+  const t = new Date(), m = t.getMonth(), d = t.getDate(), y = t.getFullYear();
+  const pick = test => { const seen = new Set(), out = []; for(const e of D.events){ const x = new Date(e.t); if(x.getFullYear() < y && test(x) && !seen.has(e.id)){ seen.add(e.id); out.push({ v: D.vids.get(e.id), yrs: y - x.getFullYear() }); if(out.length >= 14) break; } } return out; };
+  let items = pick(x => x.getMonth() === m && x.getDate() === d);
+  if(items.length) return { title: 'On this day<small>' + MON_L[m] + ' ' + d + ' in past years</small>', items };
+  const doy = x => Math.floor((Date.UTC(2001, x.getMonth(), x.getDate()) - Date.UTC(2001, 0, 1)) / DAY), today = doy(t);
+  items = pick(x => { const diff = Math.abs(doy(x) - today); return Math.min(diff, 365 - diff) <= 3; });
+  return { title: 'This week, years ago<small>Around ' + MON_L[m] + ' ' + d + ' in past years</small>', items };
+}
+function rediscover(n){
+  const cut = Date.now() - YEAR;
+  let pool = D.all.filter(v => (v.watched || v.listed) && !v.un && (!v.lastT || v.lastT < cut));
+  if(pool.length < n) pool = D.all.filter(v => !v.un);
+  return sample(pool, n);
+}
+function recent(n){ const seen = new Set(), out = []; for(const e of D.events){ if(seen.has(e.id)) continue; seen.add(e.id); out.push(D.vids.get(e.id)); if(out.length >= n) break; } return out; }
+
+function viewHistory(arg){
+  const year = /^\d{4}$/.test(arg) ? +arg : 0;
+  const years = [...stats().years.keys()].sort((a, b) => b - a);
+  const items = year ? D.events.filter(e => new Date(e.t).getFullYear() === year) : D.events;
+  const undated = year ? [] : D.all.filter(v => (v.listed || v.watched) && !v.lastT);
+  const total = items.length + undated.length;
+  const uniq = new Set(items.map(e => e.id)).size;
+  let h = '<div class="vhead"><h1>🕘 History</h1><span class="sub">' + (items.length ? plural(uniq, 'video') + (items.length > uniq ? ' · ' + plural(items.length, 'play') : '') + (year ? ' in ' + year : '') + ', newest first' : '') +
+    (undated.length ? (items.length ? ' · ' : '') + plural(undated.length, 'video') + ' without a date' : '') + '</span></div>';
+  if(years.length > 1) h += '<div class="chips"><a class="chip' + (year ? '' : ' on') + '" href="#history">All</a>' + years.map(y => '<a class="chip' + (y === year ? ' on' : '') + '" href="#history/' + y + '">' + y + ' <small>' + fmt(stats().years.get(y)) + '</small></a>').join('') + '</div>';
+  if(!items.length && undated.length) h += '<div class="note">These videos came from a list of links, so there are no dates. Adding Google\'s file shows <b>when</b> you watched each one.</div>';
+  if(!total){ $('view').innerHTML = h + '<div class="empty">No watch history yet.<br><br><button class="btn primary" type="button" data-act="addhistory">Add your watch history</button></div>'; return; }
+  const ids = items.map(e => e.id).concat(undated.map(v => v.id)), L = reg(ids);
+  $('view').innerHTML = h + '<div class="vlist" id="hl"></div>';
+  mountList($('hl'), total, (a, b) => {
+    let out = '';
+    for(let k = a; k < b; k++){
+      if(k < items.length){
+        const e = items[k], v = D.vids.get(e.id);
+        if(k === 0 || dayKey(items[k - 1].t) !== dayKey(e.t)) out += '<div class="dayh">' + dayLabel(e.t) + '</div>';
+        out += row(v, (v.music ? '🎵 ' : '') + (v.ch ? v.ch + ' · ' : '') + tShort(e.t), L, k);
+      } else {
+        const v = undated[k - items.length];
+        if(k === items.length) out += '<div class="dayh">' + (items.length ? 'No date' : 'Your list') + '</div>';
+        out += row(v, v.ch || '', L, k, tagsHtml(v));
+      }
+    }
+    return out;
+  });
+}
+function viewLiked(){
+  const vs = D.liked;
+  if(!vs.length){
+    $('view').innerHTML = '<div class="vhead"><h1>👍 Liked videos</h1></div><div class="empty">No liked videos yet.<br><br>' +
+      (clientId() ? '<button class="gbtn inline" type="button" data-act="signin">' + GLOGO + 'Sign in with Google</button><br><br>' : '') +
+      'Your likes also come with Google\'s file.<br><br><button class="btn" type="button" data-act="addhistory">Get Google\'s file</button></div>';
+    return;
+  }
+  const L = reg(vs.map(v => v.id));
+  $('view').innerHTML = '<div class="vhead"><h1>👍 Liked videos</h1><span class="sub">' + plural(vs.length, 'video') + ', newest first</span></div>' + playBtns(L, vs.length) + '<div class="grid" id="lg"></div>';
+  mountList($('lg'), vs.length, (a, b) => { let o = ''; for(let k = a; k < b; k++){ const v = vs[k]; o += card(v, (v.ch ? v.ch + ' · ' : '') + (v.likedT ? 'liked ' + ago(v.likedT) : ''), L, k); } return o; }, 36);
+}
+function tile(href, title, sub, firstId, n){
+  return '<a class="tile" href="' + href + '"><div class="th" data-n="' + esc(n) + '">' + (firstId ? '<img loading="lazy" alt="" src="' + thumbUrl(firstId) + '" onerror="this.remove()">' : '') +
+    '</div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></a>';
+}
+function viewLibrary(){
+  let h = '<div class="vhead"><h1>📚 Library</h1></div>';
+  const tiles = [];
+  if(D.liked.length) tiles.push(tile('#liked', 'Liked videos', plural(D.liked.length, 'video'), D.liked[0].id, fmt(D.liked.length)));
+  for(const pl of D.lists){ const s = sortedList(pl); tiles.push(tile('#list/' + encodeURIComponent(pl.name), pl.name, plural(pl.items.length, 'video'), s[0] && s[0].id, fmt(pl.items.length))); }
+  h += '<section class="shelf"><div class="shead"><h2>Playlists</h2></div>' + (tiles.length ? '<div class="tiles">' + tiles.join('') + '</div>' : '<p class="fine">No playlists yet. They come with Google\'s file or with “Sign in with Google”.</p>') + '</section>';
+  const ch = channels();
+  if(ch.length){
+    h += '<section class="shelf"><div class="shead"><h2>Channels you watch most</h2><a class="more" href="#channels">See all ' + fmt(ch.length) + '</a></div>' + ch.slice(0, 12).map(chanRow).join('') + '</section>';
+  }
+  if(D.subs.length){
+    h += '<section class="shelf"><div class="shead"><h2>Subscriptions<small>' + plural(D.subs.length, 'channel') + ' · open on YouTube</small></h2></div><div class="subs">' +
+      D.subs.map(s => '<a class="chip" href="' + esc(safeChUrl(s.url) || (CH + s.cid)) + '" target="_blank" rel="noopener">' + esc(s.title) + ' ↗</a>').join('') + '</div></section>';
+  }
+  $('view').innerHTML = h;
+}
+function chanRow(c){
+  return '<a class="crow" href="#channel/' + encodeURIComponent(c.name) + '">' + avatar(c.name) + '<div class="tx"><b>' + esc(c.name) + '</b><span>' + plural(c.vids.size, 'video') +
+    (c.lastT ? ' · last ' + ago(c.lastT) : '') + '</span></div><span class="cnt">' + (c.plays ? fmt(c.plays) + ' plays' : '') + '</span></a>';
+}
+function sortedList(pl){ const items = pl.items.slice(); if(items.some(x => x.t)) items.sort((a, b) => b.t - a.t); return items; }
+function viewList(name){
+  const pl = D.lists.find(l => l.name === name);
+  if(!pl){ $('view').innerHTML = '<div class="empty">That playlist isn\'t here any more. <a href="#library">Back to Library</a></div>'; return; }
+  const items = sortedList(pl), vs = items.map(x => D.vids.get(x.id)), L = reg(vs.map(v => v.id));
+  $('view').innerHTML = '<div class="vhead"><h1>' + esc(pl.name) + '</h1><span class="sub">' + plural(vs.length, 'video') + ' · <a href="#library">Library</a></span></div>' + playBtns(L, vs.length) + '<div class="vlist" id="pl"></div>';
+  mountList($('pl'), vs.length, (a, b) => { let o = ''; for(let k = a; k < b; k++){ const v = vs[k], t = items[k].t; o += row(v, (v.ch ? v.ch + ' · ' : '') + (t ? 'added ' + dShort(t) : ''), L, k, tagsHtml(v)); } return o; });
+}
+function viewChannels(){
+  const ch = channels();
+  $('view').innerHTML = '<div class="vhead"><h1>📺 Channels</h1><span class="sub">' + plural(ch.length, 'channel') + ', most watched first · <a href="#library">Library</a></span></div><div id="cl"></div>';
+  if(!ch.length){ $('cl').innerHTML = '<div class="empty">Channel names come with Google\'s file.</div>'; return; }
+  mountList($('cl'), ch.length, (a, b) => ch.slice(a, b).map(chanRow).join(''), 60);
+}
+function viewChannel(name){
+  const c = channels().find(x => x.name === name);
+  if(!c){ $('view').innerHTML = '<div class="empty">Channel not found. <a href="#channels">All channels</a></div>'; return; }
+  const vs = D.all.filter(v => v.ch === name).sort((a, b) => (b.lastT || b.likedT) - (a.lastT || a.likedT)), L = reg(vs.map(v => v.id));
+  const url = safeChUrl(c.url);
+  $('view').innerHTML = '<div class="vhead"><h1>' + avatar(c.name) + esc(c.name) + '</h1><span class="sub">' + plural(vs.length, 'video') + (c.plays ? ' · ' + fmt(c.plays) + ' plays' : '') +
+    (c.lastT ? ' · last watched ' + ago(c.lastT) : '') + '</span></div><div class="btnrow"><button class="btn primary" type="button" data-act="playall" data-l="' + L + '">▶ Play all</button>' +
+    (S.prefs.mpv ? '<button class="btn" type="button" data-act="mpvall" data-l="' + L + '">🎬 Play all in mpv</button>' : '') +
+    (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">Open channel on YouTube ↗</a>' : '') + '</div><div class="vlist" id="chl"></div>';
+  mountList($('chl'), vs.length, (a, b) => { let o = ''; for(let k = a; k < b; k++){ const v = vs[k]; o += row(v, v.lastT ? 'last watched ' + dShort(v.lastT) : (v.likedT ? 'liked ' + dShort(v.likedT) : ''), L, k, tagsHtml(v)); } return o; });
+}
+function viewStats(){
+  const st = stats(), ch = channels(), h = [];
+  h.push('<div class="vhead"><h1>📊 Your YouTube story</h1></div><div class="big">');
+  const big = (n, label) => h.push('<div class="bign"><b>' + n + '</b><span>' + label + '</span></div>');
+  if(D.watched) big(fmt(D.watched), 'different videos watched');
+  if(D.events.length) big(fmt(D.events.length), 'times you pressed play');
+  if(D.listedOnly) big(fmt(D.listedOnly), 'videos in your list');
+  if(D.liked.length) big(fmt(D.liked.length), 'videos liked');
+  if(ch.length) big(fmt(ch.length), 'channels');
+  if(st.days.size) big(fmt(st.days.size), 'days with YouTube');
+  if(D.searches.length) big(fmt(D.searches.length), 'searches');
+  if(D.subs.length) big(fmt(D.subs.length), 'subscriptions');
+  h.push('</div>');
+  if(!D.events.length){
+    h.push('<div class="note">📈 Charts need dates. <b>Add Google\'s file</b> (with your watch history) to see your busiest year, when you watch, your streaks and more.<br><br><button class="btn primary" type="button" data-act="addhistory">Add Google\'s file</button></div>');
+  } else {
+    const facts = [];
+    if(st.first){ const v = D.vids.get(st.first.id); facts.push('<div class="fact"><span>Your first video on record</span><b>' + dShort(st.first.t) + '</b><a class="vr" href="' + YT + v.id + '" data-act="play" data-l="' + reg([v.id]) + '" data-i="0">' + thumbHtml(v) + '<div class="tx"><div class="vt">' + esc(titleOf(v)) + '</div><div class="vm">' + esc(v.ch) + '</div></div></a></div>'); }
+    if(st.busiest){ const k = st.busiest.k, y = Math.floor(k / 10000), ms = new Date(y, Math.floor(k / 100) % 100 - 1, k % 100, 12).getTime(); facts.push('<div class="fact"><span>Your biggest day</span><b>' + plural(st.busiest.n, 'video') + '</b><span>on ' + dLong(ms) + ' · <a href="#history/' + y + '">see ' + y + '</a></span></div>'); }
+    if(st.streak > 1) facts.push('<div class="fact"><span>Longest streak</span><b>' + st.streak + ' days in a row</b><span>ending ' + dShort(st.streakEnd) + '</span></div>');
+    const ys = [...st.years.entries()].sort((a, b) => b[1] - a[1]); if(ys.length) facts.push('<div class="fact"><span>Your biggest year</span><b>' + ys[0][0] + '</b><span>' + plural(ys[0][1], 'video') + ' watched</span></div>');
+    const hb = st.hours.indexOf(Math.max(...st.hours)); facts.push('<div class="fact"><span>Favorite time to watch</span><b>around ' + hourName(hb) + '</b><span>' + fmt(st.hours[hb]) + ' videos started in that hour</span></div>');
+    const wb = st.wd.indexOf(Math.max(...st.wd)); facts.push('<div class="fact"><span>Favorite day</span><b>' + WD[wb] + 's</b><span>' + fmt(st.wd[wb]) + ' videos</span></div>');
+    h.push('<div class="facts">' + facts.join('') + '</div>');
+    const yrs = [...st.years.keys()].sort((a, b) => a - b), y0 = yrs[0], y1 = yrs[yrs.length - 1], yi = [];
+    for(let y = y0; y <= y1; y++) yi.push({ label: (y1 - y0 > 9 ? "'" + String(y).slice(2) : String(y)), n: st.years.get(y) || 0, title: y + ': ' + fmt(st.years.get(y) || 0) + ' videos' });
+    h.push('<div class="panel"><h2>Videos per year</h2><p class="sub">Tap History to look back at any year.</p>' + bars(yi) + '</div>');
+    h.push('<div class="panel"><h2>When you watch</h2><p class="sub">By hour of the day (your time zone)</p>' + bars(st.hours.map((n, i) => ({ label: i % 3 === 0 ? (i % 12 || 12) + (i < 12 ? 'a' : 'p') : '', n, title: hourName(i) + ': ' + fmt(n) + ' videos' })), 'hours') + '</div>');
+    h.push('<div class="panel"><h2>Days of the week</h2>' + bars(st.wd.map((n, i) => ({ label: WD[i].slice(0, 3), n, title: WD[i] + ': ' + fmt(n) + ' videos' }))) + '</div>');
+  }
+  if(ch.length){
+    const top = ch.slice(0, 10), max = Math.max(1, top[0].plays || top[0].vids.size);
+    h.push('<div class="panel"><h2>Top channels</h2>' + top.map(c => { const n = c.plays || c.vids.size; return '<div class="hbar"><a href="#channel/' + encodeURIComponent(c.name) + '">' + esc(c.name) + '</a><div class="hb"><i style="width:' + (n / max * 100).toFixed(1) + '%"></i></div><b>' + fmt(n) + '</b></div>'; }).join('') + '</div>');
+  }
+  if(st.rewatched.length){
+    const L = reg(st.rewatched.map(v => v.id));
+    h.push('<div class="panel"><h2>Most rewatched</h2><div class="vlist">' + st.rewatched.map((v, i) => row(v, (v.ch ? v.ch + ' · ' : '') + 'watched ' + v.views + ' times', L, i)).join('') + '</div></div>');
+  }
+  if(st.topSearches.length){
+    h.push('<div class="panel"><h2>What you searched for most</h2><div class="subs">' + st.topSearches.map(([q, n]) => '<a class="chip" href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">' + esc(q) + (n > 1 ? '<small>×' + n + '</small>' : '') + '</a>').join('') + '</div></div>');
+  }
+  $('view').innerHTML = h.join('');
+}
+function viewSearch(q){
+  const ql = q.toLowerCase().trim();
+  const res = ql ? D.all.filter(v => { if(v._s === undefined) v._s = (v.title + ' ' + v.ch + ' ' + v.id).toLowerCase(); return v._s.indexOf(ql) !== -1; }) : [];
+  res.sort((a, b) => (b.lastT || b.likedT || b.listT) - (a.lastT || a.likedT || a.listT));
+  const L = reg(res.map(v => v.id));
+  $('view').innerHTML = '<div class="vhead"><h1>🔎 “' + esc(q) + '”</h1><span class="sub">' + (res.length ? plural(res.length, 'match', 'matches') : 'No matches. Try a shorter word, or a channel name.') + '</span></div>' +
+    (res.length ? playBtns(L, res.length) : '') + '<div class="vlist" id="sl"></div>';
+  mountList($('sl'), res.length, (a, b) => { let o = ''; for(let k = a; k < b; k++){ const v = res[k]; o += row(v, (v.ch ? v.ch + ' · ' : '') + (v.lastT ? 'last watched ' + dShort(v.lastT) : v.likedT ? 'liked ' + dShort(v.likedT) : ''), L, k, tagsHtml(v)); } return o; });
+}
+function srcHtml(s){
+  const icon = s.kind === 'google' ? '🔗' : s.kind === 'list' ? '📄' : '📦', parts = [];
+  const uw = new Set(s.watch.map(x => x[0])).size; if(uw) parts.push(plural(uw, 'video') + ' watched');
+  if(s.likes.length) parts.push(fmt(s.likes.length) + ' liked');
+  const nl = Object.keys(s.lists).length; if(nl) parts.push(plural(nl, 'playlist'));
+  if(s.listed.length) parts.push(plural(new Set(s.listed).size, 'link'));
+  if(s.subs.length) parts.push(plural(s.subs.length, 'subscription'));
+  if(s.searches.length) parts.push(plural(s.searches.length, 'search', 'searches'));
+  let lo = Infinity, hi = 0; for(const x of s.watch){ if(x[1]){ if(x[1] < lo) lo = x[1]; if(x[1] > hi) hi = x[1]; } }
+  return '<div class="src"><div class="si">' + icon + '</div><div class="tx"><b>' + esc(s.kind === 'google' ? 'Your YouTube account (Sign in with Google)' : s.name) + '</b><span>' + (parts.join(' · ') || 'nothing found') + '</span>' +
+    (hi ? '<span>History from ' + dShort(lo) + ' to ' + dShort(hi) + '</span>' : '') + '<span>' + (s.kind === 'google' ? 'Refreshed ' : 'Added ') + ago(s.fetched || s.added) + '</span></div>' +
+    '<button class="btn small" type="button" data-act="rmsrc" data-id="' + esc(s.id) + '">Remove</button></div>';
+}
+function viewData(){
+  const cid = clientId(), g = S.sources.find(s => s.kind === 'google'), h = [];
+  h.push('<div class="vhead"><h1>⚙️ Your data</h1></div>');
+  h.push('<div class="card"><h2>On this device</h2>' + S.sources.map(srcHtml).join('') +
+    '<div class="drop" data-act="pick" role="button" tabindex="0"><span class="ic">＋</span><b>Add another file</b><span>A newer export from Google, a second zip, or a .txt list of links. Duplicates are merged.</span></div><div class="droperr errbox hide"></div>' +
+    '<p class="fine">' + (Store.ok ? 'Everything here is saved <b>only in this browser on this device</b>, so it\'s still here next time. Nothing is ever uploaded.' : 'This preview can\'t save between visits.') + '</p></div>');
+  let gh = '<div class="card"><h2>' + GLOGO.replace('<svg', '<svg style="width:22px;height:22px"') + 'Google account</h2>';
+  if(!cid) gh += '<p class="fine">“Sign in with Google” isn\'t switched on for this page yet. If you run this page, it\'s free to turn on: see <b>Sign in with Google setup</b> below.</p>';
+  else if(g) gh += '<p>Connected. Your likes, playlists and subscriptions were refreshed <b>' + ago(g.fetched || g.added) + '</b>.</p><div class="btnrow"><button class="btn primary" type="button" data-act="signin">🔄 Refresh now</button><button class="btn" type="button" data-act="disconnect">Disconnect</button></div>';
+  else gh += '<p>Sign in to see your likes, playlists and subscriptions instantly. You type your password on Google\'s own page, never here.</p><button class="gbtn inline" type="button" data-act="signin">' + GLOGO + 'Sign in with Google</button>';
+  if(cid) gh += '<p class="fine">This page can only <b>view</b> your YouTube data. Remove its access any time at <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">myaccount.google.com/connections</a>.</p>';
+  if(cid && D.untitled) gh += '<p style="margin-top:12px"><button class="btn" type="button" data-act="filltitles">✨ Fill in titles for ' + fmt(D.untitled) + ' videos</button></p>';
+  gh += '</div>'; h.push(gh);
+  h.push('<div class="card"><h2>📋 Your list of links</h2><p>Every video in one list: <b>' + plural(D.all.length, 'link') + '</b>, each listed once.</p><div class="btnrow">' +
+    '<button class="btn primary" type="button" data-act="copyall">📋 Copy all links</button><button class="btn" type="button" data-act="exp-txt">⬇ Save as .txt</button></div>' +
+    '<h3>In Google\'s own formats</h3><div class="btnrow"><button class="btn" type="button" data-act="exp-html">📄 watch-history.html</button><button class="btn" type="button" data-act="exp-zip">🗂️ Takeout-style .zip</button>' +
+    '<button class="btn" type="button" data-act="exp-csv">📊 Spreadsheet (.csv)</button></div></div>');
+  h.push('<div class="card"><h2>🎬 Watch on your PC (Windows)</h2><p>Play any video from this page in <b>mpv</b>, a fast, ad-free player, and save videos or audio to your PC. One file, one double-click.</p>' +
+    '<div class="btnrow"><button class="btn primary" type="button" data-act="getkit">Get the Windows player</button></div>' +
+    '<label class="toggle"><input type="checkbox" data-act="mpvtoggle"' + (S.prefs.mpv ? ' checked' : '') + '> Show “Play in mpv” buttons on this device</label></div>');
+  h.push('<div class="card"><h2>🔑 Sign in with Google setup</h2><p class="fine">For the person who runs this page: switch on the instant “Sign in with Google” button for everyone you share it with. Free, about 10 minutes, once.</p>' +
+    '<button class="btn" type="button" data-act="ownersetup">' + (cid ? 'Change setup' : 'Show me how') + '</button></div>');
+  h.push('<div class="card danger"><h2>🗑️ Start fresh</h2><p class="fine">Removes everything this page saved on this device. Your YouTube account isn\'t touched.</p><button class="btn" type="button" data-act="wipe">Delete everything from this device</button></div>');
+  $('view').innerHTML = h.join('');
+}
+
+/* ============================== welcome + help ============================== */
+function helpHtml(){
+  return '<a class="bigbtn" href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener">Open Google Takeout ↗</a>' +
+    '<span class="hint">Google\'s real page. Sign in there with your normal Google / YouTube login.</span>' +
+    '<ol class="steps"><li>On Google\'s page tap <b class="hi">Next step</b> (at the very bottom), then <b class="hi">Create export</b>. Leave every setting as it is.</li>' +
+    '<li>Google emails you when it\'s ready, usually within <b>5 minutes to a few hours</b>. Open it and tap <b class="hi">Manage Google Takeout request</b>. If you see a <b>Summary</b> list, tap the <b>YouTube and YouTube Music</b> row.</li>' +
+    '<li>Tap <b class="hi">Download</b> (bottom right), then drop that file here. <b>Don\'t unzip or rename it.</b></li></ol>' +
+    '<div class="drop" data-act="pick" role="button" tabindex="0"><span class="ic">📥</span><b>Tap here to choose the file</b> or drag it onto this box' +
+    '<span>iPhone &amp; Android: Files → Downloads · Windows: your Downloads folder</span></div><div class="droperr errbox hide"></div>' +
+    '<details class="peek"><summary>👀 What Google\'s screens look like</summary><div class="shots">' +
+      '<div class="shot"><span class="cap">① Google\'s email</span><div class="gt">Your account, your data.</div><div class="mut">We\'ve finished creating a copy of the Google data you requested. You can download your files until <i>(about a week from now)</i>.</div>' +
+      '<div class="mut" style="margin-top:7px">Your download will contain data from:<br>&nbsp;&nbsp;•&nbsp; YouTube and YouTube Music</div><div class="gb tap">Manage Google Takeout request</div><div class="tapnote" style="text-align:center">👆 Tap this</div></div>' +
+      '<div class="shot"><span class="cap">② Only if you see a “Summary” list</span><div class="gh">←&nbsp; Summary</div><div class="mut" style="margin-bottom:8px">The status of the requests you\'ve made within the last 30 days</div>' +
+      '<div class="grow tap"><div><div>YouTube and YouTube Music</div><div class="mut">Data backup to a download link<br>Available until <i>(about a week from now)</i></div></div><div class="ok"><i>✓</i>Completed&nbsp;&nbsp;›</div></div><div class="tapnote">👆 Tap the row</div></div>' +
+      '<div class="shot"><span class="cap">③ Your export page</span><div class="gh">←&nbsp; YouTube and YouTube Music</div><div class="caps">Data backup to a download link</div><div>Your total request size is <i>…</i> MB.</div>' +
+      '<div class="mut" style="margin:6px 0 13px">Avoid downloading your data backup onto public computers or saving them where others can see them.</div><div style="text-align:right"><span class="gdl tap">⬇&nbsp;Download</span></div><div class="tapnote" style="text-align:right">Tap Download 👆</div></div>' +
+    '</div></details>' +
+    '<details class="peek linkbox"><summary>🔗 Or paste the link from Google\'s email</summary><div class="linkrow"><input type="url" class="linkInput" placeholder="Paste the link here…" autocomplete="off" spellcheck="false">' +
+      '<button type="button" data-act="openlink">Open my download ↗</button></div><div class="linkerr"></div><div class="linkhint"></div>' +
+      '<p class="fine">The link never leaves your device. It just opens Google\'s page in a new tab.</p></details>' +
+    '<p class="fine">Grab the file within a few days: Google deletes it after <b>7 days</b>. Also works with several zips at once (<b>…-001</b>, <b>…-002</b>), a single file from inside the zip, or a plain list of links (<b>.txt</b>).</p>';
+}
+function showWelcome(){
+  $('app').classList.add('hide'); $('welcome').classList.remove('hide');
+  const cid = clientId();
+  $('wSignin').classList.toggle('hide', !cid);
+  $('wSignin').querySelector('.gbtn').innerHTML = GLOGO + 'Sign in with Google';
+  $('wHistTitle').innerHTML = cid ? '<span class="num">2</span>Add your full watch history' : 'Get your YouTube history';
+  document.querySelector('.wHistLead').textContent = cid ? 'Google only gives out your watch history as a file. It takes two taps to ask for it:' : 'Google gives out your YouTube history as a file. It takes two taps to ask for it:';
+  if(!$('wHelp').innerHTML) $('wHelp').innerHTML = helpHtml();
+}
+
+/* ============================== router ============================== */
+const ROUTES = { home: viewHome, history: viewHistory, liked: viewLiked, library: viewLibrary, list: viewList, channels: viewChannels,
+  channel: viewChannel, stats: viewStats, search: viewSearch, data: viewData };
+const TAB_OF = { home: 'home', history: 'history', liked: 'liked', library: 'library', list: 'library', channel: 'library', channels: 'library', stats: 'stats' };
+let curRoute = '';
+function go(h){ if(location.hash === h) route(); else location.hash = h; }
+function route(keepScroll){
+  closeAllModals();
+  if(!S.sources.length){ curRoute = ''; showWelcome(); return; }
+  $('welcome').classList.add('hide'); $('app').classList.remove('hide');
+  const raw = (location.hash || '#home').slice(1), cut = raw.indexOf('/');
+  let name = cut < 0 ? raw : raw.slice(0, cut), arg = '';
+  try{ arg = cut < 0 ? '' : decodeURIComponent(raw.slice(cut + 1)); }catch(e){}
+  if(!ROUTES[name]) name = 'home';
+  IOS.forEach(io => io.disconnect()); IOS = []; LISTS = {};
+  document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === TAB_OF[name]));
+  $('gear').classList.toggle('on', name === 'data');
+  if(name !== 'search') $('q').value = '';
+  $('q').placeholder = D.titled ? 'Search everything you\'ve watched…' : 'Search your links…';
+  curRoute = name;
+  ROUTES[name](arg);
+  if(!keepScroll) try{ window.scrollTo(0, 0); }catch(e){}
+}
+window.addEventListener('hashchange', () => { if(!specialHash()) route(); });
+let qT = 0;
+$('q').addEventListener('input', () => {
+  clearTimeout(qT);
+  qT = setTimeout(() => {
+    const q = $('q').value.trim();
+    if(!q){ if(curRoute === 'search') go('#home'); return; }
+    const h = '#search/' + encodeURIComponent(q);
+    if(curRoute !== 'search') location.hash = h;
+    else{ try{ history.replaceState(null, '', h); }catch(e){} IOS.forEach(io => io.disconnect()); IOS = []; LISTS = {}; viewSearch(q); }
+  }, 200);
+});
+
+/* ============================== modals: player + sheet ============================== */
+const openModals = [];
+function showModal(kind){
+  if(openModals.includes(kind)) return;
+  $(kind).classList.remove('hide'); document.body.classList.add('noscroll'); openModals.push(kind);
+  try{ history.pushState({ amyModal: kind }, ''); }catch(e){}
+}
+function reallyClose(kind){
+  const i = openModals.lastIndexOf(kind); if(i < 0) return;
+  openModals.splice(i, 1); $(kind).classList.add('hide');
+  if(kind === 'player') document.querySelector('#player .pframe').innerHTML = '';
+  if(!openModals.length) document.body.classList.remove('noscroll');
+}
+function closeModal(kind){ if(history.state && history.state.amyModal === kind) history.back(); else reallyClose(kind); }
+function closeAllModals(){ openModals.slice().forEach(reallyClose); }
+window.addEventListener('popstate', () => { const top = openModals[openModals.length - 1]; if(top) reallyClose(top); });
+function openSheet(html){ $('sheetBody').innerHTML = html; showModal('sheet'); $('sheet').querySelector('.sheetbox').scrollTop = 0; }
+
+const PL = { ids: [], i: 0, all: false };
+function openPlayer(ids, i, all){ PL.ids = ids; PL.i = Math.max(0, Math.min(i, ids.length - 1)); PL.all = !!all; showModal('player'); renderPlayer(); }
+function renderPlayer(){
+  const id = PL.ids[PL.i], v = D.vids.get(id) || { id, title: '', ch: '' };
+  let src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+  const rest = PL.all ? PL.ids.slice(PL.i + 1, PL.i + 150) : [];
+  if(rest.length) src += '&playlist=' + rest.join(',');
+  /* a brand-new iframe each time: changing an iframe's src adds browser-history entries, which would make Back rewind the video instead of closing the player */
+  document.querySelector('#player .pframe').innerHTML = '<iframe id="pFrame" title="YouTube video player" src="' + esc(src) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  $('pTitle').textContent = rest.length ? 'Playing ' + plural(rest.length + 1, 'video') + ' in a row, starting with: ' + titleOf(v) : titleOf(v);
+  const parts = [];
+  if(v.ch) parts.push(esc(v.ch));
+  if(v.views > 1) parts.push('watched ' + v.views + ' times');
+  if(v.lastT) parts.push('last watched ' + dShort(v.lastT) + ' (' + ago(v.lastT) + ')');
+  if(v.liked) parts.push('👍 liked' + (v.likedT ? ' ' + dShort(v.likedT) : ''));
+  $('pSub').innerHTML = parts.join(' · ');
+  $('pPos').textContent = PL.ids.length > 1 ? (PL.i + 1) + ' of ' + fmt(PL.ids.length) : '';
+  let b = '<a class="btn primary" href="' + YT + id + '" target="_blank" rel="noopener">▶ Open on YouTube</a>';
+  if(S.prefs.mpv) b += '<button class="btn" type="button" data-act="mpv" data-mode="play">🎬 Play in mpv</button><button class="btn" type="button" data-act="mpv" data-mode="audio">🎧 Audio only</button>' +
+    '<button class="btn" type="button" data-act="mpv" data-mode="dlvideo">⬇ Save video</button><button class="btn" type="button" data-act="mpv" data-mode="dlaudio">⬇ Save audio</button>';
+  b += '<button class="btn" type="button" data-act="copylink">🔗 Copy link</button>';
+  if(PL.ids.length > 1 && !PL.all) b += '<button class="btn" type="button" data-act="playfromhere">▶▶ Play all from here</button>';
+  if(!S.prefs.mpv && IS_WIN) b += '<button class="btn" type="button" data-act="getkit">🖥️ Use my own player…</button>';
+  $('pBtns').innerHTML = b;
+  $('pPrev').disabled = PL.i <= 0; $('pNext').disabled = PL.i >= PL.ids.length - 1;
+  $('pPrev').classList.toggle('hide', PL.ids.length < 2); $('pNext').classList.toggle('hide', PL.ids.length < 2);
+  $('pTip').innerHTML = (location.protocol === 'file:' ? 'The built-in player only works when this page is opened from its web link, not as a file. ' : '') +
+    'Video won\'t play here? Some videos only play on YouTube itself. Tap <b>Open on YouTube</b>' + (S.prefs.mpv ? ' or <b>Play in mpv</b>' : '') + '.';
+}
+function launchExternal(url){
+  window.__amyLastExternal = url;
+  const a = document.createElement('a'); a.href = url; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+}
+function mpv(mode, ids){
+  ids = ids.filter(id => ID11.test(id)).slice(0, 200); if(!ids.length) return;
+  launchExternal('ytplay://' + mode + '/' + ids.join(','));
+  toast(mode.indexOf('dl') === 0 ? '⬇ Saving to the Downloads folder next to YouTube.bat…' : '🎬 Opening in mpv… If your browser asks, choose <b>Open</b>.', 4500);
+}
+
+/* ============================== sheets ============================== */
+function kitSheet(){
+  const ok = IS_WIN;
+  return '<h2>🎬 Watch on your PC with your own player</h2><p>A free one-click add-on for <b>Windows</b>. It plays any video from this page in <b>mpv</b>, a fast, ad-free video player, and can save videos or audio to your PC.</p>' +
+    (ok ? '' : '<div class="note">This part is for Windows PCs. On this device, use the built-in player (tap any video).</div>') +
+    '<button class="bigbtn blue" type="button" data-act="dlkit">⬇ Download YouTube.bat</button>' +
+    '<ol class="steps"><li>Make a new folder, for example <b>Documents\\YouTube</b>, and move <b>YouTube.bat</b> into it.</li>' +
+    '<li>Double-click <b>YouTube.bat</b>. The first time, it downloads the player into that folder (about 86 MB, once). If Windows says <b>“Windows protected your PC”</b>, click <b>More info → Run anyway</b>.</li>' +
+    '<li>When it says <b>All set</b>, this page opens again with <b>Play in mpv</b> buttons switched on. Your browser asks once whether to open “YouTube Player”: tick <b>Always allow</b>.</li></ol>' +
+    '<p class="fine">Everything stays inside that folder, so you can move it anywhere, even to a USB stick (open YouTube.bat once after moving it). To remove it, delete the folder. ' +
+    'YouTube.bat also has its own menu: stream or save any link, or drag your <b>youtube-links.txt</b> onto it to play your whole list.</p>' +
+    '<label class="toggle"><input type="checkbox" data-act="mpvtoggle"' + (S.prefs.mpv ? ' checked' : '') + '> I already have it. Show “Play in mpv” buttons on this device.</label>';
+}
+function downloadKit(){
+  let url = 'none';
+  if(location.protocol === 'https:'){ const u = location.origin + location.pathname; if(/^https:\/\/[A-Za-z0-9.-]+(:\d+)?\/[A-Za-z0-9._~\/-]*$/.test(u)) url = u; }
+  const src = $('kitBat').textContent.replace(/^\s+/, '');
+  const bat = src.replace('__DASHBOARD_URL__', url).replace(/\r?\n/g, '\r\n');
+  saveBlob(new Blob([bat], { type: 'application/octet-stream' }), 'YouTube.bat');
+  toast('⬇ Saved YouTube.bat. Move it into its own folder, then double-click it.', 6000);
+}
+function ownerSheet(){
+  const origin = location.protocol === 'https:' ? location.origin : 'https://YOUR-NAME.github.io';
+  const cid = clientId();
+  return '<h2>🔑 Turn on “Sign in with Google”</h2><p>For the person who runs this page. It\'s free and takes about 10 minutes, once. After that, everyone you share the link with gets the instant sign-in button.</p>' +
+    '<ol class="steps"><li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a> and create a project (any name, like “All My YouTube”).</li>' +
+    '<li>Turn on the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>: tap <b>Enable</b>.</li>' +
+    '<li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> → <b>Get started</b>. Give it a name and your email, and choose audience <b>External</b>.</li>' +
+    '<li><b>Audience → Test users</b>: add your Gmail address and your friends\' addresses (up to 100 people).</li>' +
+    '<li><b>Data access → Add or remove scopes</b>: add <code>https://www.googleapis.com/auth/youtube.readonly</code></li>' +
+    '<li><b>Clients → Create client</b> → type <b>Web application</b>. Under <b>Authorized JavaScript origins</b>, add <code>' + esc(origin) + '</code>. Copy the <b>Client ID</b>.</li>' +
+    '<li>Paste it here:</li></ol>' +
+    '<input class="inp" id="cidInput" placeholder="1234567890-abc123.apps.googleusercontent.com" value="' + esc(S.prefs.cid || GOOGLE_CLIENT_ID || '') + '" autocomplete="off" spellcheck="false">' +
+    '<div class="btnrow"><button class="btn primary" type="button" data-act="savecid">Save</button>' + (S.prefs.cid ? '<button class="btn" type="button" data-act="clearcid">Remove</button>' : '') + '</div>' +
+    '<div id="cidShare">' + (cid ? shareHtml(cid) : '') + '</div>' +
+    '<p class="fine">While the app is in “Testing”, only the test users you added can sign in, and Google shows a <b>“Google hasn\'t verified this app”</b> notice: tap <b>Continue</b>. That\'s normal for personal projects. ' +
+    'The page only ever asks for permission to <b>view</b> YouTube data, never to change anything.</p>';
+}
+function shareHtml(cid){
+  const link = (location.protocol === 'https:' ? location.origin + location.pathname : 'https://YOUR-NAME.github.io/REPO/') + '#cid=' + encodeURIComponent(cid);
+  return '<div class="note">✅ Sign in with Google is on <b>for this device</b>. To switch it on for your friends too, send them this link once:<br><code>' + esc(link) + '</code>' +
+    '<div class="btnrow"><button class="btn small" type="button" data-act="copytext" data-text="' + esc(link) + '">📋 Copy link</button></div>' +
+    'Or put the Client ID into <code>index.html</code> (the line <code>const GOOGLE_CLIENT_ID = \'\'</code>) so it\'s on for everyone automatically.</div>';
+}
+
+/* ============================== Sign in with Google (YouTube Data API, read-only) ============================== */
+const CID_RE = /^[\w.-]+\.apps\.googleusercontent\.com$/;
+const G = { token: '', exp: 0, client: null, cid: '', after: null, loading: null };
+function clientId(){ return String(GOOGLE_CLIENT_ID || S.prefs.cid || '').trim(); }
+function gisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+function loadGis(){
+  if(gisReady()) return Promise.resolve();
+  if(G.loading) return G.loading;
+  G.loading = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => res(); s.onerror = () => { G.loading = null; rej(new Error('gis')); };
+    document.head.appendChild(s);
+  });
+  return G.loading;
+}
+function signIn(after){
+  const cid = clientId();
+  if(!cid){ openSheet(ownerSheet()); return; }
+  const next = after || syncYouTube;
+  if(G.token && Date.now() < G.exp){ next().catch(apiFail); return; }
+  if(!gisReady()){ toast('Connecting to Google… tap the button again in a moment.'); loadGis().catch(() => toast('Couldn\'t reach Google. Check your internet connection.')); return; }
+  if(!G.client || G.cid !== cid){
+    G.client = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: YT_SCOPE, callback: onToken, error_callback: onTokenError });
+    G.cid = cid;
+  }
+  G.after = next;
+  G.client.requestAccessToken();
+}
+function onToken(r){
+  if(!r || r.error){ toast(r && r.error === 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in didn\'t finish. Please try again.', 5000); return; }
+  const oa = google.accounts.oauth2;
+  if(oa.hasGrantedAllScopes && !oa.hasGrantedAllScopes(r, YT_SCOPE)){ toast('Please allow “View your YouTube account” so the page can show your likes and playlists.', 6500); return; }
+  G.token = r.access_token; G.exp = Date.now() + Math.max(60, (+r.expires_in || 3600) - 120) * 1000;
+  const fn = G.after || syncYouTube; G.after = null;
+  fn().catch(apiFail);
+}
+function onTokenError(err){
+  const t = err && err.type;
+  if(t === 'popup_failed_to_open') toast('Your browser blocked Google\'s sign-in window. Allow pop-ups for this page, then try again.', 6500);
+  else if(t === 'popup_closed') toast('The sign-in window was closed. If Google said <b>“Access blocked”</b>, ask the person who runs this page to add your email as a test user.', 8000);
+  else toast('Google sign-in didn\'t finish. Please try again.');
+}
+async function api(path, params){
+  const u = new URL('https://www.googleapis.com/youtube/v3/' + path);
+  for(const k in params) if(params[k] != null && params[k] !== '') u.searchParams.set(k, params[k]);
+  let res;
+  try{ res = await fetch(u.toString(), { headers: { Authorization: 'Bearer ' + G.token, Accept: 'application/json' } }); }
+  catch(e){ throw { code: 0, message: 'network' }; }
+  let j = {}; try{ j = await res.json(); }catch(e){}
+  if(!res.ok){ const er = (j.error && j.error.errors && j.error.errors[0]) || {}; throw { code: res.status, reason: er.reason || '', message: (j.error && j.error.message) || res.statusText }; }
+  return j;
+}
+async function pages(path, params, onItem){
+  let tok = '', guard = 0;
+  do{
+    const j = await api(path, Object.assign({}, params, { maxResults: 50, pageToken: tok }));
+    for(const it of j.items || []) onItem(it);
+    tok = j.nextPageToken || '';
+  } while(tok && ++guard < 400);
+}
+function apiFail(e){
+  unbusy(); console.error(e);
+  if(e && e.code === 401){ G.token = ''; toast('Your Google sign-in expired. Tap “Sign in with Google” again.', 6000); }
+  else if(e && /quota/i.test(e.reason || '')) toast('YouTube\'s daily limit for this page was reached. Try again tomorrow.', 6500);
+  else if(e && e.code === 0) toast('Couldn\'t reach YouTube. Check your internet connection.', 5000);
+  else toast('YouTube said: ' + esc((e && e.message) || 'something went wrong') + '.', 6500);
+}
+function itemInfo(sn){
+  const t = (sn.title || '') + '', dead = /^(Deleted|Private) video$/i.test(t), oc = sn.videoOwnerChannelId || '';
+  return { title: dead ? '' : t, ch: sn.videoOwnerChannelTitle || '', chUrl: oc ? CH + oc : '', un: dead, ms: msOf(sn.publishedAt) };
+}
+const videoIdOf = it => (it.contentDetails && it.contentDetails.videoId) || (it.snippet && it.snippet.resourceId && it.snippet.resourceId.videoId) || '';
+async function syncYouTube(){
+  const p = newPack('Your YouTube account', 'google'); p.fetched = Date.now();
+  const soft = e => { if(e && e.code === 401) throw e; };
+  busy('Getting your liked videos…', 5);
+  try{
+    await pages('playlistItems', { part: 'snippet,contentDetails', playlistId: 'LL' }, it => {
+      const id = videoIdOf(it); if(!id) return; P.like(p, id, itemInfo(it.snippet || {}));
+      if(p.likes.length % 100 === 0) busy('Getting your liked videos… ' + fmt(p.likes.length), 5 + Math.min(40, p.likes.length / 100));
+    });
+  }catch(e){ soft(e); }
+  if(!p.likes.length){
+    try{ await pages('videos', { part: 'snippet,contentDetails', myRating: 'like' }, it => { const sn = it.snippet || {}; P.like(p, it.id, { title: sn.title, ch: sn.channelTitle, chUrl: sn.channelId ? CH + sn.channelId : '', dur: isoDur(it.contentDetails && it.contentDetails.duration) }); }); }
+    catch(e){ soft(e); }
+  }
+  busy('Getting your playlists…', 50);
+  try{
+    const pls = [];
+    await pages('playlists', { part: 'snippet,contentDetails', mine: 'true' }, it => pls.push({ id: it.id, title: (it.snippet && it.snippet.title) || 'Playlist' }));
+    for(let k = 0; k < pls.length; k++){
+      let name = pls[k].title; if(p.lists[name]) name += ' (' + (k + 1) + ')';
+      p.lists[name] = [];
+      busy('Getting your playlist “' + pls[k].title + '”…', 50 + 30 * k / pls.length);
+      try{ await pages('playlistItems', { part: 'snippet,contentDetails', playlistId: pls[k].id }, it => { const id = videoIdOf(it); if(id) P.list(p, name, id, itemInfo(it.snippet || {})); }); }
+      catch(e){ soft(e); }
+    }
+  }catch(e){ soft(e); }
+  busy('Getting your subscriptions…', 85);
+  try{ await pages('subscriptions', { part: 'snippet', mine: 'true', order: 'alphabetical' }, it => { const sn = it.snippet || {}, cid = sn.resourceId && sn.resourceId.channelId; if(cid) p.subs.push([cid, sn.title || '', CH + cid]); }); }
+  catch(e){ soft(e); }
+  S.sources = S.sources.filter(s => s.kind !== 'google'); S.sources.push(p);
+  rebuild(); await saveNow(); unbusy();
+  toast('✅ Got ' + plural(p.likes.length, 'liked video') + ', ' + plural(Object.keys(p.lists).length, 'playlist') + ' and ' + plural(p.subs.length, 'subscription') + '.', 5500);
+  if(curRoute === 'home' || curRoute === 'data') route(true); else go('#home');
+}
+async function fillTitles(){
+  const need = D.all.filter(v => !v.title && !v.un && !S.meta[v.id]).map(v => v.id);
+  if(!need.length){ toast('Every video already has a title.'); return; }
+  const chunks = []; for(let i = 0; i < need.length; i += 50) chunks.push(need.slice(i, i + 50));
+  let done = 0, found = 0;
+  busy('Filling in titles… 0 of ' + fmt(need.length), 2);
+  const worker = async () => {
+    while(chunks.length){
+      const c = chunks.shift();
+      const j = await api('videos', { part: 'snippet,contentDetails', id: c.join(','), maxResults: 50 });
+      const got = new Set();
+      for(const it of j.items || []){
+        const sn = it.snippet || {}; got.add(it.id); found++;
+        S.meta[it.id] = { t: sn.title || '', c: sn.channelTitle || '', cu: sn.channelId ? CH + sn.channelId : '', d: isoDur(it.contentDetails && it.contentDetails.duration) };
+      }
+      for(const id of c) if(!got.has(id)) S.meta[id] = { un: 1 };
+      done += c.length;
+      busy('Filling in titles… ' + fmt(done) + ' of ' + fmt(need.length), done / need.length * 100);
+    }
+  };
+  try{ await Promise.all([worker(), worker(), worker(), worker()]); }
+  finally{ S.metaAt = Date.now(); rebuild(); await saveNow(); }
+  unbusy();
+  toast('✨ Added titles for ' + plural(found, 'video') + (need.length - found ? '. ' + fmt(need.length - found) + ' are no longer on YouTube.' : '.'), 6000);
+  route(true);
+}
+function disconnect(){
+  let revoked = false;
+  try{ if(G.token && gisReady()){ google.accounts.oauth2.revoke(G.token, () => {}); revoked = true; } }catch(e){}
+  G.token = ''; S.sources = S.sources.filter(s => s.kind !== 'google');
+  rebuild(); save(); route(true);
+  toast(revoked ? 'Disconnected. Google access was removed and the account data was deleted from this device.'
+    : 'Disconnected. The account data was deleted from this device. To also remove this page\'s permission, see <b>myaccount.google.com/connections</b>.', 8000);
+}
+
+/* ============================== downloads in Google's formats ============================== */
+const GSTYLE = '<style>body{margin:0;padding:20px 12px;background:#f1f3f4;color:#202124;font-family:Roboto,Arial,sans-serif}' +
+  '.outer-cell{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);' +
+  'margin:0 auto 12px;max-width:760px;padding:14px 18px}.mdl-typography--title{font-size:18px;font-weight:500;margin:0 0 6px}' +
+  '.mdl-typography--body-1{font-size:14px;line-height:1.6}.content-cell a{color:#1a73e8;text-decoration:none}' +
+  '.content-cell a:hover{text-decoration:underline}</style>';
+const CELL_A = '<div class="outer-cell mdl-cell mdl-cell--12-col mdl-shadow--2dp"><div class="mdl-grid">' +
+  '<div class="header-cell mdl-cell mdl-cell--12-col"><p class="mdl-typography--title">';
+const CELL_B = '<br></p></div><div class="content-cell mdl-cell mdl-cell--6-col mdl-typography--body-1">';
+const CELL_C = '</div></div></div>';
+function safeChUrl(u){ return /^https:\/\/(www\.|m\.)?youtube\.com\/[\w@\/.%-]*$/.test(u || '') ? u : ''; }
+function verbOf(v){ return v.watched ? 'Watched' : v.liked ? 'Liked' : v.lists ? 'Saved' : 'Watched'; }
+function whenOf(v){ return v.wd || msToGoogleDate(v.lastT || v.likedT || v.listT); }
+function mainMs(v){ return v.lastT || v.likedT || v.listT || 0; }
+function cellHtml(v, verb, when){
+  const url = (v.music ? 'https://music.youtube.com/watch?v=' : YT) + v.id, ch = safeChUrl(v.chUrl);
+  return CELL_A + (v.music ? 'YouTube Music' : 'YouTube') + CELL_B + verb + '&nbsp;<a href="' + url + '">' + esc(v.title || url) + '</a><br>' +
+    (v.ch && ch ? '<a href="' + esc(ch) + '">' + esc(v.ch) + '</a><br>' : '') + (when ? esc(when) + '<br>' : '') + CELL_C;
+}
+const historyPage = cells => '<html><head><title>Watch History</title>' + GSTYLE + '</head><body>' + cells.join('') + '</body></html>';
+function googleHtml(arr){ return historyPage(arr.map(v => cellHtml(v, verbOf(v), whenOf(v)))); }
+function csvFor(title, rows){ const out = ['Playlist data', '', title, '', 'Video ID,Time Added']; for(const r of rows) out.push('"' + r[0] + '","' + (r[1] || '') + '"'); return out.join('\n'); }
+function googleCsv(arr){ return csvFor('All my videos', arr.map(v => [v.id, isoOf(mainMs(v))])); }
+function takeoutZip(){
+  const enc = new TextEncoder(), root = 'Takeout/YouTube and YouTube Music/', files = [];
+  const hist = D.all.filter(v => v.watched || (!v.liked && !v.lists));
+  if(hist.length) files.push({ name: root + 'history/watch-history.html', data: enc.encode(historyPage(hist.map(v => cellHtml(v, 'Watched', v.wd || msToGoogleDate(v.lastT))))) });
+  if(D.likeOrder.length) files.push({ name: root + 'playlists/Liked videos.csv', data: enc.encode(csvFor('Liked videos', D.likeOrder.map(id => [id, isoOf(D.vids.get(id).likedT)]))) });
+  for(const pl of D.lists){
+    const fn = pl.name.replace(/[\\\/:*?"<>|]/g, '_').trim() || 'Playlist';
+    files.push({ name: root + 'playlists/' + fn + '.csv', data: enc.encode(csvFor(pl.name, pl.items.map(x => [x.id, isoOf(x.t)]))) });
+  }
+  if(D.subs.length) files.push({ name: root + 'subscriptions/subscriptions.csv', data: enc.encode('Channel Id,Channel Url,Channel Title\n' + D.subs.map(s => s.cid + ',' + s.url + ',' + (/[",]/.test(s.title) ? '"' + s.title.replace(/"/g, '""') + '"' : s.title)).join('\n')) });
+  const idx = '<html><head><title>Archive</title></head><body><h1>Your YouTube and YouTube Music data</h1><ul>' + files.map(f => '<li>' + esc(f.name.replace(/^Takeout\//, '')) + '</li>').join('') + '</ul></body></html>';
+  files.push({ name: 'Takeout/archive_browser.html', data: enc.encode(idx) });
+  return makeZip(files);
+}
+let CRC_T = null;
+function crc32(u8){
+  if(!CRC_T){ CRC_T = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_T[n] = c >>> 0; } }
+  let c = 0xFFFFFFFF; for(let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(entries){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const d = new Date();
+  const dosTime = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+  const dosDate = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+  for(const en of entries){
+    const nameB = enc.encode(en.name), data = en.data, crc = crc32(data);
+    let comp = data, method = 0;
+    if(typeof pako !== 'undefined' && pako.deflateRaw && data.length > 200){ const z = pako.deflateRaw(data); if(z.length < data.length){ comp = z; method = 8; } }
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, comp.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nameB.length, true);
+    parts.push(new Uint8Array(lh.buffer), nameB, comp);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, method, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, comp.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nameB.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nameB);
+    off += 30 + nameB.length + comp.length;
+  }
+  let cdSize = 0; for(const c of central) cdSize += c.length;
+  const eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0, 0x06054b50, true); eo.setUint16(8, entries.length, true); eo.setUint16(10, entries.length, true);
+  eo.setUint32(12, cdSize, true); eo.setUint32(16, off, true);
+  return new Blob(parts.concat(central, [new Uint8Array(eo.buffer)]), { type: 'application/zip' });
+}
+function saveBlob(data, filename, type){
+  const blob = (data instanceof Blob) ? data : new Blob([data], { type: (type || 'text/plain') + ';charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){
+    openSheet('<h2>Copy your links</h2><p class="fine">Your browser didn\'t allow automatic copying. Select everything below and copy it.</p><textarea class="inp" id="copyBox" readonly style="min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px"></textarea>');
+    const ta = $('copyBox'); ta.value = text; ta.focus(); ta.select();
+  }
+}
+
+/* ============================== one listener for every button ============================== */
+function openLink(box){
+  const inp = box.querySelector('.linkInput'), err = box.querySelector('.linkerr'), hint = box.querySelector('.linkhint');
+  err.textContent = ''; hint.innerHTML = '';
+  let u = null; try{ u = new URL((inp.value || '').trim()); }catch(e){}
+  if(!u || u.protocol !== 'https:' || !/(^|\.)google\.com$/.test(u.hostname)){ err.textContent = 'That doesn\'t look like a Google link. Check you copied the whole thing from the email.'; return; }
+  const h = u.hostname, p = u.pathname;
+  const tip = h === 'accounts.google.com' ? 'That\'s the link from Google\'s email. Pick your account if Google asks, then tap <b>Download</b> (bottom right).'
+    : (h === 'takeout.google.com' && /^\/manage\/archive\//.test(p)) ? 'That opens your export page. Tap <b>Download</b> (bottom right).'
+    : (h === 'takeout.google.com' && /^\/takeout\/download/.test(p)) ? 'That\'s the direct download link, so the file should start downloading (Google may ask you to sign in first).'
+    : (h === 'takeout.google.com' && /^\/manage/.test(p)) ? 'That opens your Takeout list. Tap the <b>YouTube and YouTube Music</b> row, then <b>Download</b>.'
+    : 'Opening Google\'s page. Look for the <b>Download</b> button.';
+  hint.innerHTML = '✅ ' + tip + ' Then come back and drop the file here.';
+  window.open(u.href, '_blank', 'noopener');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-act]'); if(!t) return;
+  const act = t.getAttribute('data-act'), ids = t.dataset.l ? LISTS[t.dataset.l] : null;
+  if(t.tagName === 'INPUT') return;                    /* checkboxes are handled on "change" */
+  if(act !== 'openlink') e.preventDefault();
+  switch(act){
+    case 'play': if(ids) openPlayer(ids, +t.dataset.i || 0); break;
+    case 'playall': if(ids && ids.length) openPlayer(ids, 0, true); break;
+    case 'mpvall': if(ids && ids.length) mpv('play', ids); break;
+    case 'closeplayer': closeModal('player'); break;
+    case 'closesheet': closeModal('sheet'); break;
+    case 'prev': if(PL.i > 0){ PL.i--; PL.all = false; renderPlayer(); } break;
+    case 'next': if(PL.i < PL.ids.length - 1){ PL.i++; PL.all = false; renderPlayer(); } break;
+    case 'playfromhere': PL.all = true; renderPlayer(); break;
+    case 'mpv': mpv(t.dataset.mode, PL.all ? PL.ids.slice(PL.i, PL.i + 200) : [PL.ids[PL.i]]); break;
+    case 'copylink': copyText(YT + PL.ids[PL.i], '🔗 Link copied.'); break;
+    case 'copytext': copyText(t.dataset.text || '', '📋 Copied.'); break;
+    case 'copyall': copyText(D.all.map(v => YT + v.id).join('\n'), '✅ Copied ' + plural(D.all.length, 'link') + '. Paste them anywhere.'); break;
+    case 'pick': $('file').click(); break;
+    case 'openlink': openLink(t.closest('.linkbox')); break;
+    case 'signin': signIn(); break;
+    case 'filltitles': signIn(fillTitles); break;
+    case 'disconnect': if(confirm('Disconnect your Google account and remove its likes, playlists and subscriptions from this device?')) disconnect(); break;
+    case 'addhistory': openSheet('<h2>🕘 Add your full watch history</h2><p>Google only gives out watch history as a file, and only you can ask for it. It takes two taps:</p>' + helpHtml()); break;
+    case 'getkit': openSheet(kitSheet()); break;
+    case 'dlkit': downloadKit(); break;
+    case 'ownersetup': openSheet(ownerSheet()); break;
+    case 'savecid': {
+      const v = ($('cidInput').value || '').trim();
+      if(!CID_RE.test(v)){ toast('That doesn\'t look like a Client ID. It ends in <b>.apps.googleusercontent.com</b>.', 5000); break; }
+      S.prefs.cid = v; save(); G.client = null; loadGis().catch(() => {});
+      $('cidShare').innerHTML = shareHtml(v); toast('✅ Saved. “Sign in with Google” is on.');
+      break;
+    }
+    case 'clearcid': delete S.prefs.cid; save(); G.client = null; openSheet(ownerSheet()); toast('Removed.'); break;
+    case 'shuffle': { const y = window.scrollY; route(true); try{ window.scrollTo(0, y); }catch(_){} break; }
+    case 'rmsrc': {
+      const s = S.sources.find(x => x.id === t.dataset.id); if(!s) break;
+      if(!confirm('Remove “' + (s.kind === 'google' ? 'Your YouTube account' : s.name) + '” from this device?')) break;
+      S.sources = S.sources.filter(x => x !== s); rebuild(); save(); toast('Removed.'); route(true); break;
+    }
+    case 'wipe':
+      if(!confirm('Delete everything this page saved on this device? (Your YouTube account is not touched.)')) break;
+      try{ if(G.token && gisReady()) google.accounts.oauth2.revoke(G.token, () => {}); }catch(_){}
+      G.token = ''; const keep = { cid: S.prefs.cid }; S = freshState(); if(keep.cid) S.prefs.cid = keep.cid;
+      saveNow(); rebuild(); toast('Done. Everything was removed from this device.'); go('#home'); route(); break;
+    case 'exp-txt': saveBlob(D.all.map(v => YT + v.id).join('\n') + '\n', 'my-youtube-links.txt', 'text/plain'); break;
+    case 'exp-html': saveBlob(googleHtml(D.all), 'watch-history.html', 'text/html'); break;
+    case 'exp-zip': saveBlob(takeoutZip(), 'takeout-youtube-list.zip'); break;
+    case 'exp-csv': saveBlob(googleCsv(D.all), 'my-youtube-videos.csv', 'text/csv'); break;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.matches && t.matches('[data-act="mpvtoggle"]')){
+    S.prefs.mpv = !!t.checked; if(t.checked) S.prefs.hideKit = true; save();
+    toast(t.checked ? '🎬 “Play in mpv” buttons are on.' : '“Play in mpv” buttons are off.');
+    if(openModals.includes('player')) renderPlayer();
+  }
+});
+$('file').addEventListener('change', () => { const fs = Array.from($('file').files || []); $('file').value = ''; if(fs.length) importFiles(fs); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && openModals.length){ closeModal(openModals[openModals.length - 1]); return; }
+  if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('drop')){ e.preventDefault(); $('file').click(); return; }
+  if(e.key === 'Enter' && e.target.classList && e.target.classList.contains('linkInput')){ e.preventDefault(); openLink(e.target.closest('.linkbox')); }
+});
+let dragDepth = 0;
+const hasFiles = e => { const t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') !== -1; };
+window.addEventListener('dragenter', e => { if(hasFiles(e)){ dragDepth++; document.body.classList.add('dragging'); } });
+window.addEventListener('dragleave', e => { if(hasFiles(e)){ dragDepth = Math.max(0, dragDepth - 1); if(!dragDepth) document.body.classList.remove('dragging'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const fs = Array.from((e.dataTransfer && e.dataTransfer.files) || []); if(fs.length) importFiles(fs);
+});
+
+/* ============================== special links: #cid=... (owner's share link), #mpv=1 (sent by YouTube.bat) ============================== */
+function specialHash(starting){
+  const h = location.hash || '';
+  const m = /[#&]cid=([^&]+)/.exec(h), mp = /[#&]mpv=1(?!\d)/.test(h);
+  if(!m && !mp) return false;
+  if(m){ let cid = ''; try{ cid = decodeURIComponent(m[1]); }catch(e){} if(CID_RE.test(cid)){ S.prefs.cid = cid; G.client = null; save(); loadGis().catch(() => {}); } }
+  if(mp){ S.prefs.mpv = true; S.prefs.hideKit = true; save(); setTimeout(() => toast('🎬 Your Windows player is connected. Look for <b>Play in mpv</b> on any video.', 6500), 500); }
+  try{ history.replaceState(null, '', location.pathname + location.search + '#home'); }catch(e){}
+  if(!starting) route();
+  return true;
+}
+
+/* ============================== start ============================== */
+(async function init(){
+  await Store.open();
+  const saved = await Store.get('state');
+  if(saved && saved.v === 1 && Array.isArray(saved.sources)) S = Object.assign(freshState(), saved, { prefs: Object.assign({}, saved.prefs) });
+  specialHash(true);
+  rebuild();
+  if(clientId()) loadGis().catch(() => {});
+  route();
+  window.__amyReady = true;
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+})();
+</script>
+</body>
+</html>
